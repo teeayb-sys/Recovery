@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYB Recovery Plan — Senior PE Control System (PDCM × 5M)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (xlsx) CDN for importing .xlsx, .xls, .csv progress files -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Prompt"', '"Sarabun"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#162844',
+              900: '#0F1E33',
+              950: '#0A1424',
+            },
+            amber: {
+              500: '#D97706',
+              600: '#B45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    .tab-active {
+      border-bottom: 3px solid #d97706;
+      color: #0f1e33;
+      font-weight: 600;
+      background-color: #ffffff;
+    }
+    .filter-active {
+      background-color: #0f1e33 !important;
+      color: #ffffff !important;
+      border-color: #0f1e33 !important;
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .print-break-inside-avoid { break-inside: avoid; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      /* Always show executive summary sections when printing */
+      #tab-content-exec { display: block !important; }
+      #tab-content-weekly, #tab-content-pdcm, #tab-content-rfa, #tab-content-import { display: none !important; }
+      #kpi-section { display: grid !important; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- Header -->
+  <header class="bg-navy-900 text-white shadow-lg border-b-4 border-amber-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Brand & Project -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center shrink-0 shadow-md">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1m-6 4h1m4 0h1m-6 4h6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight">AYB Recovery Plan</h1>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                Senior PE Control System (PDCM × 5M)
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              โครงการบ้านแจ่มจันทร์ เรสซิเดนซ์ &bull; รอบแผน 15 ธ.ค. 2569 – 11 ม.ค. 2570
+            </p>
+            <div class="flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-slate-400 mt-1">
+              <span>ผู้รับจ้าง: <strong class="text-white">บริษัท อยุธยา สร้างบ้าน จำกัด (AYB Resort House)</strong></span>
+              <span>CM: <strong class="text-amber-300">บริษัท ๙ นาคราช จำกัด</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Baseline/Actual + Actions -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <div class="flex items-center gap-2 bg-navy-800 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <label for="hdr-baseline" class="text-slate-400">Baseline %</label>
+              <input id="hdr-baseline" type="number" step="0.01" min="0" max="100"
+                class="w-16 bg-navy-950 border border-slate-600 text-white font-semibold rounded-md px-2 py-1 text-center focus:outline-none focus:ring-2 focus:ring-amber-500"
+                oninput="onHeaderProgressChange()" />
+            </div>
+            <span class="text-slate-600">|</span>
+            <div class="flex items-center gap-1.5">
+              <label for="hdr-actual" class="text-slate-400">Actual %</label>
+              <input id="hdr-actual" type="number" step="0.01" min="0" max="100"
+                class="w-16 bg-navy-950 border border-slate-600 text-amber-300 font-semibold rounded-md px-2 py-1 text-center focus:outline-none focus:ring-2 focus:ring-amber-500"
+                oninput="onHeaderProgressChange()" />
+            </div>
+            <span id="hdr-variance-badge" class="ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              -2.71%
+            </span>
+          </div>
+
+          <button onclick="switchTab('import')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 10l-4-4m0 0l-4 4m4-4v12" />
+            </svg>
+            <span>Import ไฟล์ Progress (Excel / HTML)</span>
+          </button>
+
+          <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+
+          <button onclick="switchTab('exec'); setTimeout(() => window.print(), 250);" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>พิมพ์ / PDF</span>
+          </button>
+
+          <button onclick="openResetModal()" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition" title="รีเซ็ตข้อมูล / นำเข้าไฟล์ใหม่">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 0020 12M18.36 5.64A9 9 0 004 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-slate-200/90 border-b border-slate-300 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto">
+      <button id="tab-btn-exec" onclick="switchTab('exec')" class="tab-active px-4 sm:px-5 py-3 text-sm whitespace-nowrap transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+        </svg>
+        <span>Executive & S-Curve</span>
+      </button>
+      <button id="tab-btn-weekly" onclick="switchTab('weekly')" class="px-4 sm:px-5 py-3 text-sm text-slate-600 hover:text-navy-900 whitespace-nowrap transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Weekly Action Plan (W1–W4)</span>
+      </button>
+      <button id="tab-btn-pdcm" onclick="switchTab('pdcm')" class="px-4 sm:px-5 py-3 text-sm text-slate-600 hover:text-navy-900 whitespace-nowrap transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+        </svg>
+        <span>PDCM × 5M Matrix</span>
+        <span id="pdcm-badge-count" class="text-[11px] bg-amber-500/20 text-amber-800 px-1.5 py-0.5 rounded-full font-semibold">0</span>
+      </button>
+      <button id="tab-btn-rfa" onclick="switchTab('rfa')" class="px-4 sm:px-5 py-3 text-sm text-slate-600 hover:text-navy-900 whitespace-nowrap transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        <span>RFA & Long-Lead Log</span>
+        <span id="rfa-badge-count" class="text-[11px] bg-slate-300 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button id="tab-btn-import" onclick="switchTab('import')" class="px-4 sm:px-5 py-3 text-sm text-slate-600 hover:text-navy-900 whitespace-nowrap transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Import & วิเคราะห์ความล่าช้า</span>
+        <span id="import-badge-count" class="hidden text-[11px] bg-rose-500 text-white px-1.5 py-0.5 rounded-full font-semibold">0</span>
+      </button>
+      <div class="ml-auto hidden lg:flex items-center text-xs text-slate-500 px-2">
+        <span id="save-indicator" class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> บันทึกอัตโนมัติ (localStorage)
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Print-Only Executive Banner -->
+    <div class="print-only border-b-2 border-navy-900 pb-3 mb-2">
+      <div class="flex justify-between items-end">
+        <div>
+          <h1 class="text-xl font-bold text-navy-900">รายงานสรุปแผนเร่งรัดงานก่อสร้าง (Executive Recovery & Control Report)</h1>
+          <p class="text-xs text-slate-600">โครงการบ้านแจ่มจันทร์ เรสซิเดนซ์ &bull; กรอบบริหาร PDCM × 5M × Iron Triangle &bull; รอบแผน 15 ธ.ค. 2569 – 11 ม.ค. 2570</p>
+        </div>
+        <div class="text-right text-xs text-slate-600">
+          <div>ผู้รับจ้าง: <strong>บริษัท อยุธยา สร้างบ้าน จำกัด</strong></div>
+          <div>ผู้ควบคุมงาน (CM): <strong>บริษัท ๙ นาคราช จำกัด</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top KPI Cards: Time / Cost / Quality / Overall 5M Readiness -->
+    <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-break-inside-avoid">
+      <!-- 1. TIME -->
+      <div id="kpi-time-card" class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-rose-500 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">TIME • เวลา / แผนงาน</span>
+          <span id="kpi-spi-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">SPI 0.93</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-time-var" class="text-2xl font-bold text-rose-600">-2.71%</span>
+          <span class="text-xs text-slate-500">Variance</span>
+        </div>
+        <p id="kpi-time-sub" class="text-[11px] text-slate-500 mt-1.5">Baseline 38.01% | Actual 35.30% | เป้าจบ W4: 44.6%</p>
+      </div>
+
+      <!-- 2. COST -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-blue-600 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">COST • งบประมาณ / ต้นทุน</span>
+          <span id="kpi-cpi-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">CPI 0.96</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <input id="input-cost-ctrl" type="number" step="0.5" min="50" max="150"
+            class="w-20 text-2xl font-bold text-blue-700 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-amber-500 no-print"
+            oninput="updateIronKPIs()" />
+          <span id="print-cost-ctrl" class="print-only text-2xl font-bold text-blue-700">96.0%</span>
+          <span class="text-sm font-semibold text-slate-500">%</span>
+          <span class="text-xs text-slate-400">Budget Ctrl</span>
+        </div>
+        <p id="kpi-cost-sub" class="text-[11px] text-slate-500 mt-1.5">ควบคุมต้นทุนเทียบ BOQ & Cash Flow</p>
+      </div>
+
+      <!-- 3. QUALITY -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-emerald-600 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">QUALITY • คุณภาพ / QC</span>
+          <span id="kpi-qc-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Pass Target</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <input id="input-qc-rate" type="number" step="0.5" min="0" max="100"
+            class="w-20 text-2xl font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-amber-500 no-print"
+            oninput="updateIronKPIs()" />
+          <span id="print-qc-rate" class="print-only text-2xl font-bold text-emerald-700">94.5%</span>
+          <span class="text-sm font-semibold text-slate-500">%</span>
+          <span class="text-xs text-slate-400">QC Pass Rate</span>
+        </div>
+        <p id="kpi-qc-sub" class="text-[11px] text-slate-500 mt-1.5">Hold Point ผ่านการตรวจจาก CM</p>
+      </div>
+
+      <!-- 4. OVERALL 5M READINESS -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-amber-500 print-shadow-none">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">5M READINESS • ความพร้อม</span>
+          <span id="kpi-5m-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">คำนวณอัตโนมัติ</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-5m-score" class="text-2xl font-bold text-navy-900">0%</span>
+          <span id="kpi-5m-sub" class="text-xs text-slate-500">จาก PDCM Matrix</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-1.5 mt-2">
+          <div id="kpi-5m-bar" class="bg-amber-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: EXECUTIVE & S-CURVE -->
+    <!-- ===================================================== -->
+    <section id="tab-content-exec" class="space-y-5">
+      <!-- Quick Import Bar -->
+      <div class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 10l-4-4m0 0l-4 4m4-4v12" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-navy-900">นำเข้าข้อมูล Progress งานจากไฟล์ Excel / HTML / CSV / JSON</p>
+            <p class="text-[11px] text-slate-600">รองรับไฟล์ .xlsx, .xls, .html, .htm, .csv และ .json พร้อมวิเคราะห์ความล่าช้าและสร้างแผนเร่งรัดอัตโนมัติ</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="triggerQuickImport()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span>เลือกไฟล์ Excel / HTML</span>
+          </button>
+          <button type="button" onclick="switchTab('import')"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-navy-900 border border-slate-300 transition">
+            <span>ไปหน้า Import →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 print-break-inside-avoid">
+        <!-- S-Curve -->
+        <div class="lg:col-span-7 bg-white rounded-xl p-5 shadow-sm border border-slate-200 print-shadow-none">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-amber-500 rounded-full"></span>
+                S-Curve: Baseline vs. Recovery Plan vs. Actual % (W1–W4)
+              </h2>
+              <p class="text-xs text-slate-500">คำนวณอัตโนมัติจากตาราง Weekly Action Plan</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-1 rounded bg-slate-500 inline-block"></span>Baseline</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-1 rounded bg-amber-500 inline-block"></span>Recovery</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-1 rounded bg-rose-500 inline-block"></span>Actual</span>
+            </div>
+          </div>
+          <div class="relative w-full h-64 sm:h-72">
+            <canvas id="sCurveChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 5M Readiness Radar -->
+        <div class="lg:col-span-5 bg-white rounded-xl p-5 shadow-sm border border-slate-200 print-shadow-none">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-navy-900 rounded-full"></span>
+                5M Readiness Radar Chart
+              </h2>
+              <p id="radar-5m-subtitle" class="text-xs text-slate-500">คะแนนความพร้อมแบบเรียลไทม์จาก PDCM × 5M Matrix</p>
+            </div>
+            <!-- Auto / Manual Mode Toggle -->
+            <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 text-[11px] font-semibold shrink-0 no-print">
+              <button id="btn-5m-auto" type="button" onclick="set5MMode(false)"
+                class="px-2.5 py-1 rounded-md transition bg-navy-900 text-white shadow-sm">
+                คำนวณจาก PDCM
+              </button>
+              <button id="btn-5m-manual" type="button" onclick="set5MMode(true)"
+                class="px-2.5 py-1 rounded-md transition text-slate-600 hover:text-navy-900">
+                ปรับค่าเอง
+              </button>
+            </div>
+          </div>
+          <div class="relative w-full h-60 sm:h-64">
+            <canvas id="radar5MChart"></canvas>
+          </div>
+          <!-- 5M Score Adjustment Panel -->
+          <div class="mt-3 pt-3 border-t border-slate-100 space-y-2 no-print">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">ปรับคะแนนความพร้อม 5M (0–100%)</span>
+              <button type="button" onclick="reset5MToAuto()"
+                class="text-[11px] font-semibold text-amber-600 hover:text-amber-700 hover:underline transition">
+                รีเซ็ตเป็นค่าจาก PDCM
+              </button>
+            </div>
+            <div id="radar-5m-controls" class="grid grid-cols-1 gap-1.5">
+              <!-- Man -->
+              <div class="flex items-center gap-2 text-xs">
+                <label for="slider-5m-Man" class="w-28 text-slate-700 font-medium truncate">Man (คน)</label>
+                <input id="slider-5m-Man" type="range" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Man', this.value)"
+                  class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+                <input id="num-5m-Man" type="number" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Man', this.value)"
+                  class="w-12 text-center text-xs font-semibold border border-slate-300 rounded px-1 py-0.5 text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <span class="text-[11px] text-slate-400 w-3">%</span>
+              </div>
+              <!-- Material -->
+              <div class="flex items-center gap-2 text-xs">
+                <label for="slider-5m-Material" class="w-28 text-slate-700 font-medium truncate">Material (วัสดุ)</label>
+                <input id="slider-5m-Material" type="range" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Material', this.value)"
+                  class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+                <input id="num-5m-Material" type="number" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Material', this.value)"
+                  class="w-12 text-center text-xs font-semibold border border-slate-300 rounded px-1 py-0.5 text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <span class="text-[11px] text-slate-400 w-3">%</span>
+              </div>
+              <!-- Money -->
+              <div class="flex items-center gap-2 text-xs">
+                <label for="slider-5m-Money" class="w-28 text-slate-700 font-medium truncate">Money (เงิน)</label>
+                <input id="slider-5m-Money" type="range" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Money', this.value)"
+                  class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+                <input id="num-5m-Money" type="number" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Money', this.value)"
+                  class="w-12 text-center text-xs font-semibold border border-slate-300 rounded px-1 py-0.5 text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <span class="text-[11px] text-slate-400 w-3">%</span>
+              </div>
+              <!-- Method -->
+              <div class="flex items-center gap-2 text-xs">
+                <label for="slider-5m-Method" class="w-28 text-slate-700 font-medium truncate">Method (วิธี)</label>
+                <input id="slider-5m-Method" type="range" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Method', this.value)"
+                  class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+                <input id="num-5m-Method" type="number" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Method', this.value)"
+                  class="w-12 text-center text-xs font-semibold border border-slate-300 rounded px-1 py-0.5 text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <span class="text-[11px] text-slate-400 w-3">%</span>
+              </div>
+              <!-- Machine -->
+              <div class="flex items-center gap-2 text-xs">
+                <label for="slider-5m-Machine" class="w-28 text-slate-700 font-medium truncate">Machine (เครื่องจักร)</label>
+                <input id="slider-5m-Machine" type="range" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Machine', this.value)"
+                  class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+                <input id="num-5m-Machine" type="number" min="0" max="100" step="1"
+                  oninput="onManual5MInput('Machine', this.value)"
+                  class="w-12 text-center text-xs font-semibold border border-slate-300 rounded px-1 py-0.5 text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <span class="text-[11px] text-slate-400 w-3">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Summary Grid (W1-W4) -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 print-shadow-none print-break-inside-avoid">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+          <h3 class="text-sm font-bold text-navy-900">สรุปแผนเร่งรัดรายสัปดาห์ (W1–W4 Action Summary)</h3>
+          <span class="text-xs text-slate-500">เป้าหมายปิดช่องว่างแผนงาน</span>
+        </div>
+        <div id="exec-week-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Support & Risk Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-break-inside-avoid">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 print-shadow-none">
+          <h3 class="text-sm font-bold text-navy-900 mb-2 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            สิ่งที่ขอรับการสนับสนุนจาก CM (บจก. ๙ นาคราช) & เจ้าของบ้าน
+          </h3>
+          <ul id="exec-support-list" class="space-y-1.5 text-xs text-slate-700 list-disc pl-5"></ul>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 print-shadow-none">
+          <h3 class="text-sm font-bold text-navy-900 mb-2 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            รายการ PDCM × 5M ที่มีความเสี่ยง (Risk) & ต้องเร่งแก้ไข
+          </h3>
+          <ul id="exec-risk-list" class="space-y-1.5 text-xs text-slate-700 list-disc pl-5"></ul>
+        </div>
+      </div>
+
+      <!-- Signatures Block -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 print-shadow-none print-break-inside-avoid">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs text-slate-600 pt-3">
+          <div>
+            <div class="border-b border-slate-300 h-10 w-4/5 mx-auto mb-2"></div>
+            <p class="font-semibold text-navy-900">ผู้รับจ้าง / ผู้เสนอแผน</p>
+            <p>บริษัท อยุธยา สร้างบ้าน จำกัด (AYB Resort House)</p>
+            <p class="text-slate-400 mt-0.5">วันที่ ........../........../2569</p>
+          </div>
+          <div>
+            <div class="border-b border-slate-300 h-10 w-4/5 mx-auto mb-2"></div>
+            <p class="font-semibold text-navy-900">ผู้ควบคุมงาน (CM / ผู้ตรวจสอบ)</p>
+            <p>บริษัท ๙ นาคราช จำกัด</p>
+            <p class="text-slate-400 mt-0.5">วันที่ ........../........../2569</p>
+          </div>
+          <div>
+            <div class="border-b border-slate-300 h-10 w-4/5 mx-auto mb-2"></div>
+            <p class="font-semibold text-navy-900">เจ้าของโครงการ (ผู้รับทราบแผน)</p>
+            <p>โครงการบ้านแจ่มจันทร์ เรสซิเดนซ์</p>
+            <p class="text-slate-400 mt-0.5">วันที่ ........../........../2569</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: WEEKLY ACTION PLAN (W1-W4) -->
+    <!-- ===================================================== -->
+    <section id="tab-content-weekly" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200 bg-slate-50/80 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-navy-900 mr-2">ตารางแผนปฏิบัติการรายสัปดาห์ (W1–W4)</h2>
+            <select id="filter-week" onchange="renderWeeklyTable()" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">ทุกสัปดาห์ (W1–W4)</option>
+              <option value="W1">W1: 15–21 ธ.ค. 69</option>
+              <option value="W2">W2: 22–28 ธ.ค. 69</option>
+              <option value="W3">W3: 29 ธ.ค. – 4 ม.ค. 70</option>
+              <option value="W4">W4: 5–11 ม.ค. 70</option>
+            </select>
+          </div>
+          <button onclick="openWeeklyModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-navy-900 hover:bg-navy-800 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>เพิ่มรายการงาน W1–W4</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[1120px]">
+            <thead>
+              <tr class="bg-navy-900 text-white text-xs font-semibold">
+                <th class="py-3 px-3 w-28">Week / วันที่</th>
+                <th class="py-3 px-3 w-36">Scope / Zone</th>
+                <th class="py-3 px-3 min-w-[190px]">รายละเอียดกิจกรรมหลัก</th>
+                <th class="py-3 px-2 w-20 text-center">Target %</th>
+                <th class="py-3 px-2 w-20 text-center">Actual %</th>
+                <th class="py-3 px-2 w-24 text-center">Manpower</th>
+                <th class="py-3 px-3 w-44">Recovery Action</th>
+                <th class="py-3 px-3 w-44">CM / Owner Support</th>
+                <th class="py-3 px-2 w-28">Responsible</th>
+                <th class="py-3 px-2 w-24 text-center">Status</th>
+                <th class="py-3 px-2 w-16 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="weekly-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: PDCM × 5M MATRIX -->
+    <!-- ===================================================== -->
+    <section id="tab-content-pdcm" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">PDCM × 5M Senior Project Engineer Control Matrix</h2>
+            <p class="text-xs text-slate-500">คลิกเปลี่ยนสถานะ (Pending / In Progress / Done / Risk) เพื่ออัปเดตกราฟ Radar และ KPI 5M Readiness อัตโนมัติ (เมื่ออยู่ในโหมดคำนวณจาก PDCM)</p>
+          </div>
+          <button onclick="openPdcmModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>เพิ่มรายการควบคุม</span>
+          </button>
+        </div>
+
+        <!-- Phase Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-500 mr-1">PDCM Phase:</span>
+          <button onclick="setPdcmPhaseFilter('ALL')" data-phase-btn="ALL" class="filter-active text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 transition">ทั้งหมด</button>
+          <button onclick="setPdcmPhaseFilter('P')" data-phase-btn="P" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">P - Planning</button>
+          <button onclick="setPdcmPhaseFilter('D')" data-phase-btn="D" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">D - Doing</button>
+          <button onclick="setPdcmPhaseFilter('C')" data-phase-btn="C" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">C - Controlling</button>
+          <button onclick="setPdcmPhaseFilter('M')" data-phase-btn="M" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">M - Monitoring</button>
+        </div>
+
+        <!-- 5M Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-500 mr-1">5M Category:</span>
+          <button onclick="setPdcm5MFilter('ALL')" data-5m-btn="ALL" class="filter-active text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 transition">ทั้งหมด</button>
+          <button onclick="setPdcm5MFilter('Man')" data-5m-btn="Man" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Man</button>
+          <button onclick="setPdcm5MFilter('Material')" data-5m-btn="Material" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Material</button>
+          <button onclick="setPdcm5MFilter('Money')" data-5m-btn="Money" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Money</button>
+          <button onclick="setPdcm5MFilter('Method')" data-5m-btn="Method" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Method</button>
+          <button onclick="setPdcm5MFilter('Machine')" data-5m-btn="Machine" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Machine</button>
+        </div>
+      </div>
+
+      <!-- PDCM Matrix Cards -->
+      <div id="pdcm-container" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: RFA & LONG-LEAD LOG -->
+    <!-- ===================================================== -->
+    <section id="tab-content-rfa" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">RFA & Long-Lead Material Log</h2>
+            <p class="text-xs text-slate-500">ติดตาม Shop Drawing, เอกสารขออนุมัติวัสดุ (RFA) และวัสดุสั่งผลิตล่วงหน้า</p>
+          </div>
+          <button onclick="openRfaModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-navy-900 hover:bg-navy-800 text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>เพิ่มรายการ RFA / วัสดุ</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[820px]">
+            <thead>
+              <tr class="bg-navy-900 text-white text-xs font-semibold">
+                <th class="py-3 px-4 min-w-[230px]">รายการวัสดุ / เอกสาร (RFA / Shop Drawing)</th>
+                <th class="py-3 px-3 w-36">หมวดงาน</th>
+                <th class="py-3 px-3 w-32 text-center">วันที่ยื่น / สั่งซื้อ</th>
+                <th class="py-3 px-3 w-28 text-center">Lead Time (วัน)</th>
+                <th class="py-3 px-3 w-36 text-center">กำหนดถึงหน้างาน</th>
+                <th class="py-3 px-3 w-36 text-center">สถานะ</th>
+                <th class="py-3 px-3 w-20 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="rfa-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 5: IMPORT PROGRESS FILE & AUTO-ANALYSIS ENGINE -->
+    <!-- ===================================================== -->
+    <section id="tab-content-import" class="hidden space-y-5">
+      <!-- Upload Zone & Quick Actions -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-sky-600 rounded-full"></span>
+              Import ไฟล์ Progress งาน & ระบบวิเคราะห์ความล่าช้า (Senior PE Auto-Analysis)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              รองรับไฟล์ Excel (.xlsx, .xls), HTML (.html, .htm), CSV (.csv) และ JSON (.json) เช่น ตาราง BOQ Progress, AYB Planner Export หรือรายงานจาก Builk/Excel
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Auto-Apply Plan Toggle (ON by default) -->
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 cursor-pointer select-none">
+              <input id="auto-apply-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+              <span>Auto-Apply Plan (เสนอแผนอัตโนมัติ)</span>
+            </label>
+            <button onclick="downloadSampleXLSX()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-300 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+              </svg>
+              <span>ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx)</span>
+            </button>
+            <button onclick="loadSampleProgressData()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>ทดสอบโหลดข้อมูลตัวอย่างบ้านแจ่มจันทร์</span>
+            </button>
+            <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 0020 12M18.36 5.64A9 9 0 004 12" />
+              </svg>
+              <span>รีเซ็ตข้อมูลเพื่อนำเข้าใหม่</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Area (Prominently Styled) -->
+        <div id="drop-zone"
+          ondragover="handleDragOver(event)"
+          ondragleave="handleDragLeave(event)"
+          ondrop="handleFileDrop(event)"
+          onclick="document.getElementById('progress-file-input').click()"
+          class="border-2 border-dashed border-sky-400 hover:border-sky-600 bg-sky-50/60 hover:bg-sky-100/60 rounded-xl p-8 text-center cursor-pointer transition shadow-inner">
+          <input id="progress-file-input" type="file" accept=".xlsx,.xls,.csv,.json,.html,.htm" class="hidden" onchange="handleFileSelect(event)" />
+          <div class="w-14 h-14 rounded-full bg-sky-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <p class="text-base font-bold text-navy-900">ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ Progress</p>
+          <p class="text-xs font-medium text-slate-600 mt-1">
+            รองรับไฟล์ Excel (.xlsx, .xls), HTML (.html, .htm), CSV (.csv) และ JSON (.json)
+          </p>
+          <button type="button" onclick="event.stopPropagation(); document.getElementById('progress-file-input').click();"
+            class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition shadow-md">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 10l-4-4m0 0l-4 4m4-4v12" />
+            </svg>
+            <span>เลือกไฟล์ Excel / HTML / CSV / JSON</span>
+          </button>
+          <p id="uploaded-file-name" class="text-xs font-semibold text-sky-800 bg-white border border-sky-200 inline-block px-3 py-1 rounded-full mt-3 hidden"></p>
+        </div>
+
+        <!-- Sheet / HTML Table Selector & Manual Column Mapping -->
+        <div id="mapping-panel" class="hidden border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-slate-200">
+            <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">ตรวจสอบและจับคู่คอลัมน์ (Smart Column Mapping)</h3>
+            <div id="sheet-selector-wrap" class="hidden flex items-center gap-2 text-xs">
+              <label id="sheet-selector-label" for="sheet-selector" class="font-semibold text-slate-600">เลือก Sheet / ตาราง:</label>
+              <select id="sheet-selector" onchange="onSheetChange()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">หมวดงาน / รายการ (Task) *</label>
+              <select id="map-task" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">แผนงาน (Plan / Baseline %) *</label>
+              <select id="map-plan" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ผลงานจริง (Actual %) *</label>
+              <select id="map-actual" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">น้ำหนักงาน (Weight %)</label>
+              <select id="map-weight" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ความต่าง / ช้ากว่าแผน (Variance)</label>
+              <select id="map-variance" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">หมายเหตุ / สาเหตุ (Remark)</label>
+              <select id="map-remark" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ผู้รับผิดชอบ (Owner)</label>
+              <select id="map-owner" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+            <div class="flex items-end">
+              <button onclick="runAutoAnalysisFromMapping()" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-navy-900 hover:bg-navy-800 text-white transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span>วิเคราะห์ความล่าช้า</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis Results Panel -->
+      <div id="analysis-results-panel" class="hidden space-y-4">
+        <!-- Auto-Applied Success Banner -->
+        <div id="auto-apply-banner" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-emerald-900">สร้างและนำเสนอแผนเร่งรัดเข้าสู่ระบบอัตโนมัติเรียบร้อยแล้ว!</h3>
+              <p id="auto-apply-summary" class="text-xs text-emerald-800 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="switchTab('exec')" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-navy-900 hover:bg-navy-800 text-white transition shadow-sm">
+              ดู Executive & S-Curve →
+            </button>
+            <button onclick="switchTab('weekly')" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm">
+              ดูแผน W1–W4 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-navy-900">
+            <span class="text-xs font-bold uppercase text-slate-500">รายการที่วิเคราะห์ทั้งหมด</span>
+            <div id="an-total-tasks" class="text-2xl font-bold text-navy-900 mt-1">0</div>
+            <p class="text-[11px] text-slate-500 mt-0.5">Tasks Analyzed</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-rose-500">
+            <span class="text-xs font-bold uppercase text-slate-500">รายการที่ล่าช้า (Delayed)</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="an-delayed-tasks" class="text-2xl font-bold text-rose-600">0</span>
+              <span id="an-critical-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Critical 0</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">เรียงลำดับตามความรุนแรง</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-blue-600">
+            <span class="text-xs font-bold uppercase text-slate-500">ภาพรวม Plan vs Actual</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="an-overall-plan" class="text-xl font-bold text-slate-700">0%</span>
+              <span class="text-slate-400 text-sm">/</span>
+              <span id="an-overall-actual" class="text-xl font-bold text-blue-700">0%</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">Weighted / Average Progress</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 border-l-4 border-l-amber-500">
+            <span class="text-xs font-bold uppercase text-slate-500">ส่วนต่างรวม (Variance)</span>
+            <div id="an-overall-var" class="text-2xl font-bold text-rose-600 mt-1">0%</div>
+            <p class="text-[11px] text-slate-500 mt-0.5">Actual - Plan</p>
+          </div>
+        </div>
+
+        <!-- Apply Bar -->
+        <div class="bg-navy-900 text-white rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-md">
+          <div>
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              คำแนะนำแผนเร่งรัดจาก Senior Project Engineer (พร้อมนำไปใช้งานจริง)
+            </h3>
+            <p class="text-xs text-slate-300 mt-0.5">กดปุ่มด้านขวาเพื่อนำรายการที่ล่าช้าและแผนแก้ไขเข้าไปใส่ในตาราง W1–W4 และอัปเดตกราฟ S-Curve ทันที</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select id="apply-mode" class="bg-navy-800 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="append">เพิ่มต่อท้ายตาราง W1–W4 เดิม</option>
+              <option value="replace">แทนที่ตาราง W1–W4 ทั้งหมด</option>
+            </select>
+            <button onclick="applyAnalysisToRecoveryPlan(false)" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition shadow">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>นำแผนที่วิเคราะห์ไปใส่ใน W1–W4 (Apply to Recovery Plan)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Analysis Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1080px]">
+              <thead>
+                <tr class="bg-navy-900 text-white text-xs font-semibold">
+                  <th class="py-3 px-3 w-28 text-center">ความรุนแรง</th>
+                  <th class="py-3 px-3 min-w-[190px]">หมวดงาน / รายการที่ล่าช้า</th>
+                  <th class="py-3 px-2 w-20 text-center">Plan %</th>
+                  <th class="py-3 px-2 w-20 text-center">Actual %</th>
+                  <th class="py-3 px-2 w-24 text-center">Variance</th>
+                  <th class="py-3 px-2 w-20 text-center">PDCM</th>
+                  <th class="py-3 px-2 w-24 text-center">5M Lever</th>
+                  <th class="py-3 px-2 w-20 text-center">Impact</th>
+                  <th class="py-3 px-3 min-w-[260px]">แนวทางเร่งรัดที่แนะนำ (Senior PE Recommendation)</th>
+                </tr>
+              </thead>
+              <tbody id="analysis-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+      <span>AYB Recovery Plan &copy; 2569 บริษัท อยุธยา สร้างบ้าน จำกัด (AYB Resort House)</span>
+      <span>ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์ (localStorage)</span>
+    </div>
+  </footer>
+
+  <!-- Modal: Weekly Action Item -->
+  <div id="weekly-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="weekly-modal-title" class="font-bold text-base">เพิ่มรายการงานรายสัปดาห์</h3>
+        <button onclick="closeWeeklyModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="weekly-form" onsubmit="saveWeeklyItem(event)" class="p-5 overflow-y-auto space-y-3 text-sm">
+        <input type="hidden" id="w-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">สัปดาห์ *</label>
+            <select id="w-week" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="W1">W1 (15–21 ธ.ค. 69)</option>
+              <option value="W2">W2 (22–28 ธ.ค. 69)</option>
+              <option value="W3">W3 (29 ธ.ค. – 4 ม.ค. 70)</option>
+              <option value="W4">W4 (5–11 ม.ค. 70)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Scope / Zone *</label>
+            <input id="w-scope" type="text" required placeholder="เช่น โครงสร้าง / ชั้น 2 โซน A" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดกิจกรรมหลัก *</label>
+          <textarea id="w-desc" rows="2" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Target %</label>
+            <input id="w-target" type="number" step="0.1" min="0" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Actual %</label>
+            <input id="w-actual" type="number" step="0.1" min="0" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Manpower (คน)</label>
+            <input id="w-manpower" type="number" min="0" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="w-status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Delayed">Delayed</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Recovery Action</label>
+            <input id="w-recovery" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Responsible</label>
+            <input id="w-owner" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">CM / Owner Support</label>
+          <input id="w-support" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeWeeklyModal()" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: PDCM Control Item -->
+  <div id="pdcm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="pdcm-modal-title" class="font-bold text-base">เพิ่มรายการควบคุม PDCM × 5M</h3>
+        <button onclick="closePdcmModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="pdcm-form" onsubmit="savePdcmItem(event)" class="p-5 overflow-y-auto space-y-3 text-sm">
+        <input type="hidden" id="p-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phase *</label>
+            <select id="p-phase" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="P">P - Planning</option>
+              <option value="D">D - Doing</option>
+              <option value="C">C - Controlling</option>
+              <option value="M">M - Monitoring</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">5M Category *</label>
+            <select id="p-5m" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Man">Man</option>
+              <option value="Material">Material</option>
+              <option value="Money">Money</option>
+              <option value="Method">Method</option>
+              <option value="Machine">Machine</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Triangle Impact *</label>
+            <select id="p-impact" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Time">Time</option>
+              <option value="Cost">Cost</option>
+              <option value="Quality">Quality</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อการควบคุม *</label>
+          <input id="p-title" type="text" required placeholder="เช่น วางแผน Man Loading รายสัปดาห์" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ผู้รับผิดชอบ</label>
+            <input id="p-owner" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กำหนดส่ง (Due)</label>
+            <input id="p-due" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="p-status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+              <option value="Risk">Risk</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุ / แนวทางแก้ไข</label>
+          <textarea id="p-notes" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closePdcmModal()" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: RFA & Long-Lead -->
+  <div id="rfa-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="rfa-modal-title" class="font-bold text-base">เพิ่มรายการ RFA / วัสดุ Lead Time</h3>
+        <button onclick="closeRfaModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="rfa-form" onsubmit="saveRfaItem(event)" class="p-5 space-y-3 text-sm">
+        <input type="hidden" id="r-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายการวัสดุ / เอกสาร *</label>
+          <input id="r-item" type="text" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดงาน *</label>
+            <input id="r-cat" type="text" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lead Time (วัน)</label>
+            <input id="r-lead" type="number" min="0" value="7" oninput="autoCalcRfaDue()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ยื่น / สั่งซื้อ</label>
+            <input id="r-submit" type="date" onchange="autoCalcRfaDue()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กำหนดถึงหน้างาน</label>
+            <input id="r-due" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะ</label>
+          <select id="r-status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="กำลังจัดทำ">กำลังจัดทำ</option>
+            <option value="รออนุมัติ">รออนุมัติ</option>
+            <option value="สั่งซื้อแล้ว">สั่งซื้อแล้ว</option>
+            <option value="ถึงหน้างานแล้ว">ถึงหน้างานแล้ว</option>
+          </select>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeRfaModal()" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Reset -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-bold text-navy-900 text-base">รีเซ็ตข้อมูลโครงการ</h3>
+        <p class="text-xs text-slate-500 mt-1">เลือกล้างข้อมูลทั้งหมดเพื่อเริ่มต้นนำเข้าไฟล์ Progress ใหม่ หรือคืนค่าข้อมูลตัวอย่างโครงการบ้านแจ่มจันทร์</p>
+      </div>
+      <div class="flex flex-col gap-2 pt-2">
+        <button onclick="confirmClearAllData()" class="w-full px-4 py-2.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm">
+          ล้างข้อมูลทั้งหมดเพื่อนำเข้าไฟล์ใหม่
+        </button>
+        <button onclick="confirmResetData()" class="w-full px-4 py-2.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm">
+          คืนค่าตัวอย่างบ้านแจ่มจันทร์
+        </button>
+        <button onclick="closeResetModal()" class="w-full px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+          ยกเลิก
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ayb_recovery_pe_pdcm_jamjan_2026_12_15';
+
+    const WEEK_INFO = {
+      W1: { label: 'W1', range: '15–21 ธ.ค. 69' },
+      W2: { label: 'W2', range: '22–28 ธ.ค. 69' },
+      W3: { label: 'W3', range: '29 ธ.ค. – 4 ม.ค. 70' },
+      W4: { label: 'W4', range: '5–11 ม.ค. 70' },
+    };
+
+    const PHASE_INFO = {
+      P: { title: 'P — Planning (วางแผนและจัดเตรียม)', color: 'bg-indigo-900', light: 'bg-indigo-50 border-indigo-200' },
+      D: { title: 'D — Doing (ปฏิบัติการหน้างาน)', color: 'bg-blue-800', light: 'bg-blue-50 border-blue-200' },
+      C: { title: 'C — Controlling (ควบคุมและแก้ไข)', color: 'bg-amber-600', light: 'bg-amber-50 border-amber-200' },
+      M: { title: 'M — Monitoring (ติดตามและรายงาน)', color: 'bg-emerald-700', light: 'bg-emerald-50 border-emerald-200' },
+    };
+
+    const DEFAULT_STATE = {
+      baseline: 38.01,
+      actual: 35.3,
+      costCtrl: 96.0,
+      qcRate: 94.5,
+      manual5MMode: false,
+      manual5M: { Man: 0, Material: 0, Money: 0, Method: 0, Machine: 0 },
+      weekly: [
+        {
+          id: 'wk-1',
+          week: 'W1',
+          scope: '3.7 WBS 119 - พื้น คสล.เทกับที่ชั้นล่าง',
+          desc: 'เร่งปิดงานค้าง 80% (จริง 20% / แผน 100%, เลยกำหนด 16 วัน) — เทพื้นชั้นล่างให้จบภายใน 4 วัน',
+          target: 1.2,
+          actual: 0.0,
+          manpower: 14,
+          recovery: 'Crashing: เพิ่มชุดช่างผูกเหล็ก/เทปูน 1 ชุด + OT ถึง 20.00 น. เพื่อปลดล็อกงานชั้น 1',
+          support: 'CM (บจก. ๙ นาคราช) ตรวจเหล็กเสริมและแบบหล่อก่อนเทคอนกรีตด่วน',
+          owner: 'วิศวกรโครงการ',
+          status: 'Delayed'
+        },
+        {
+          id: 'wk-2',
+          week: 'W1',
+          scope: '4.2 WBS 123 - เสา คสล.ชั้น 1',
+          desc: 'เร่งปิดงานค้าง 80% (จริง 20% / แผน 100%, เลยกำหนด 13 วัน) — ตั้งแบบหล่อเสาชั้น 1 และเทให้เสร็จใน 5 วัน',
+          target: 1.0,
+          actual: 0.0,
+          manpower: 10,
+          recovery: 'Crashing: เตรียมแบบหล่อเสา 2 ชุด หมุนเวียนเร็ว + ทำงานวันเสาร์',
+          support: 'CM ตรวจดิ่งเสาและลงนาม Hold Point ก่อนเทคอนกรีต',
+          owner: 'วิศวกรโครงการ',
+          status: 'Delayed'
+        },
+        {
+          id: 'wk-3',
+          week: 'W1',
+          scope: '3.8 WBS 120 - ผนัง คสล.สระว่ายน้ำ',
+          desc: 'เก็บงานค้าง 24% (จริง 76% / แผน 100%, เลยกำหนด 17 วัน) — เทผนังสระว่ายน้ำให้จบใน 4 วัน',
+          target: 0.6,
+          actual: 0.0,
+          manpower: 8,
+          recovery: 'แยกทีมสระว่ายน้ำทำขนานไม่แย่งกำลังคนกับตัวบ้านหลัก',
+          support: 'CM ยืนยันตำแหน่งท่อ Sleeve สระว่ายน้ำก่อนปิดแบบ',
+          owner: 'โฟร์แมน / ทีมสระ',
+          status: 'Delayed'
+        },
+        {
+          id: 'wk-4',
+          week: 'W1',
+          scope: '1.1 WBS 101 - ทำที่จอดรถ',
+          desc: 'เก็บงานที่จอดรถส่วนที่เหลือ 5% (จริง 95% / แผน 100%, เลยกำหนด 25 วัน) — ปิดงาน 100%',
+          target: 0.2,
+          actual: 0.0,
+          manpower: 4,
+          recovery: 'Fast-Tracking: ใช้ทีมเบ็ดเตล็ดเก็บงานขนานเพื่อปิดหมวด 1.0 สมบูรณ์',
+          support: 'CM ตรวจรับปิดรายการ 100%',
+          owner: 'โฟร์แมน',
+          status: 'In Progress'
+        },
+        {
+          id: 'wk-5',
+          week: 'W2',
+          scope: '4.1 WBS 122 - พื้นสำเร็จรูปชั้น 1',
+          desc: 'งานค้าง 100% (จริง 0% / แผน 100%, เลยกำหนด 12 วัน) — วางพื้นสำเร็จ เททับหน้า ประกอบแบบข้าง (4 วัน)',
+          target: 1.0,
+          actual: 0.0,
+          manpower: 12,
+          recovery: 'เลื่อนเริ่มทันทีหลังพื้น คสล.ชั้นล่าง (WBS 119) เสร็จ + จองรถเครน/ปั๊มล่วงหน้า',
+          support: 'ยืนยันคิวส่งแผ่นพื้นสำเร็จรูปเข้าหน้างานไม่ติดช่วงปีใหม่',
+          owner: 'วิศวกรโครงการ',
+          status: 'Delayed'
+        },
+        {
+          id: 'wk-6',
+          week: 'W2',
+          scope: '4.3 WBS 124 - คาน คสล.ชั้น 2',
+          desc: 'ช้ากว่าแผน 81.3% (จริง 0% / แผนใหม่ 81.3%) — เร่งรัดแบบหล่อ 2 ชุด ลดเวลาจาก 25 เหลือ 16 วัน',
+          target: 1.5,
+          actual: 0.0,
+          manpower: 14,
+          recovery: 'Crashing: ใช้แบบหล่อ 2 ชุด ทำขนานหลังเสาชั้น 1 เทเสร็จ',
+          support: 'CM ตรวจเหล็กคานชั้น 2 รายโซนเพื่อลดเวลารอ',
+          owner: 'วิศวกรโครงการ',
+          status: 'Delayed'
+        },
+        {
+          id: 'wk-7',
+          week: 'W3',
+          scope: '4.4 WBS 125 & 5.1-5.2 โครงสร้างชั้น 2',
+          desc: 'เทพื้น+สลีฟชั้น 2 (6 วัน), วางพื้นสำเร็จและเทเสา คสล.ชั้น 2 (5 วัน) ต่อเนื่องช่วงปลายปี',
+          target: 1.8,
+          actual: 0.0,
+          manpower: 14,
+          recovery: 'บริหารแรงงานสลับกะช่วงเทศกาลปีใหม่ ให้ Critical Path เดินหน้าต่อเนื่อง',
+          support: 'ยืนยันวันเข้าตรวจงานของ CM หลังวันหยุดปีใหม่',
+          owner: 'ผู้จัดการโครงการ',
+          status: 'Pending'
+        },
+        {
+          id: 'wk-8',
+          week: 'W4',
+          scope: '5.3 WBS 129 & 5.4 WBS 130 (ชั้น 3 + ก่ออิฐชั้น 1)',
+          desc: 'เร่งรัดคาน-พื้นชั้น 3 เหลือ 16 วัน และเริ่มก่ออิฐผนังชั้น 1 ขนานงานโครงสร้างชั้นบน',
+          target: 2.0,
+          actual: 0.0,
+          manpower: 16,
+          recovery: 'Fast-Tracking: เปิดหน้างานก่ออิฐชั้น 1 ทันทีหลังถอดค้ำยันชั้นล่าง',
+          support: 'อนุมัติ RFA อิฐ/วงกบประตูหน้าต่างไม้ชั้นล่าง ภายในต้น ม.ค. 70',
+          owner: 'ผู้จัดการโครงการ / QC',
+          status: 'Pending'
+        }
+      ],
+      pdcm: [
+        {
+          id: 'p-1',
+          phase: 'P',
+          m5: 'Method',
+          impact: 'Time',
+          title: 'ทบทวน WBS & Critical Path (Audit 15 ธ.ค. 69: Diff -2.71%)',
+          owner: 'Sr. PE / PM',
+          due: '2026-12-18',
+          status: 'Done',
+          notes: 'โฟกัส 6 รายการที่ล่าช้าหนักในหมวด 1.1, 3.7, 3.8, 4.1, 4.2, 4.3 เพื่อดึง SPI จาก 0.93 กลับสู่ 1.00'
+        },
+        {
+          id: 'p-2',
+          phase: 'P',
+          m5: 'Man',
+          impact: 'Time',
+          title: 'จัดกำลังคน 2 ชุด (โครงสร้างตัวบ้าน vs ทีมสระว่ายน้ำ)',
+          owner: 'โฟร์แมน / HR',
+          due: '2026-12-19',
+          status: 'In Progress',
+          notes: 'แยกทีมสระว่ายน้ำปิด WBS 120 (ค้าง 24%) ไม่ให้ดึงกำลังคนจาก WBS 119/123'
+        },
+        {
+          id: 'p-3',
+          phase: 'P',
+          m5: 'Material',
+          impact: 'Time',
+          title: 'ล็อกแบบหล่อ 2 ชุด + แผ่นพื้นสำเร็จรูปชั้น 1-2',
+          owner: 'จัดซื้อ / PE',
+          due: '2026-12-20',
+          status: 'Risk',
+          notes: 'เร่งสั่ง/จองแบบหล่อคานชั้น 2 (WBS 124) ลดเวลาจาก 25 เหลือ 16 วัน และแผ่นพื้นสำเร็จรูป'
+        },
+        {
+          id: 'p-4',
+          phase: 'P',
+          m5: 'Money',
+          impact: 'Cost',
+          title: 'บริหาร Cash Flow และงบ OT เร่งรัดโครงสร้างชั้น 1-2',
+          owner: 'ผู้จัดการโครงการ',
+          due: '2026-12-20',
+          status: 'In Progress',
+          notes: 'คุมค่า OT และค่าเช่าแบบหล่อชุดที่ 2 ให้อยู่ในกรอบงบประมาณโครงการ'
+        },
+        {
+          id: 'p-5',
+          phase: 'P',
+          m5: 'Machine',
+          impact: 'Time',
+          title: 'จองคิวรถปั๊มคอนกรีต / เครนยกแผ่นพื้นสำเร็จล่วงหน้า 3 วัน',
+          owner: 'โฟร์แมน',
+          due: '2026-12-19',
+          status: 'Done',
+          notes: 'ป้องกันการรอคิวเครื่องจักรสำหรับ WBS 119, 122, 123, 124'
+        },
+        {
+          id: 'd-1',
+          phase: 'D',
+          m5: 'Man',
+          impact: 'Time',
+          title: 'Daily Site Briefing 07.45 น. ติดตามงานค้างเร่งด่วน 4 รายการ',
+          owner: 'โฟร์แมน',
+          due: '2026-12-19',
+          status: 'Done',
+          notes: 'แจ้งเป้าหมายรายวันให้หัวหน้าช่าง WBS 101, 119, 120, 123'
+        },
+        {
+          id: 'd-2',
+          phase: 'D',
+          m5: 'Method',
+          impact: 'Time',
+          title: 'Crashing & Fast-Tracking พื้นชั้นล่าง-เสาชั้น 1-คานชั้น 2',
+          owner: 'วิศวกรโครงการ',
+          due: '2026-12-28',
+          status: 'In Progress',
+          notes: 'เร่งปิด WBS 119 (4 วัน), WBS 123 (5 วัน), WBS 122 (4 วัน), WBS 124 (16 วัน)'
+        },
+        {
+          id: 'd-3',
+          phase: 'D',
+          m5: 'Method',
+          impact: 'Quality',
+          title: 'QC Hold Point ตรวจเหล็กเสริม/ดิ่งเสา/สลีฟสระว่ายน้ำก่อนเท',
+          owner: 'QC Engineer',
+          due: '2026-12-22',
+          status: 'In Progress',
+          notes: 'เชิญ บจก. ๙ นาคราช ตรวจรับก่อนเทคอนกรีตทุกครั้งเพื่อป้องกันงาน Rework'
+        },
+        {
+          id: 'c-1',
+          phase: 'C',
+          m5: 'Man',
+          impact: 'Time',
+          title: 'วัดผล Daily Productivity เทียบแผนเร่งรัดรายวัน',
+          owner: 'Sr. PE',
+          due: '2026-12-21',
+          status: 'Risk',
+          notes: 'หาก WBS 119/123 ต่ำกว่าเป้า 2 วันติดกันต้องเสริมคนชุดเพิ่มทันที'
+        },
+        {
+          id: 'c-2',
+          phase: 'C',
+          m5: 'Money',
+          impact: 'Cost',
+          title: 'ควบคุม OT และค่าจ้างเหมาช่วงผูกกับผลงานจริง',
+          owner: 'ผู้จัดการโครงการ',
+          due: '2026-12-26',
+          status: 'Risk',
+          notes: 'ตรวจสอบต้นทุนต่อหน่วยเมื่อเพิ่มแบบหล่อเป็น 2 ชุด'
+        },
+        {
+          id: 'm-1',
+          phase: 'M',
+          m5: 'Method',
+          impact: 'Time',
+          title: 'อัปเดต S-Curve เทียบแผนใหม่ (38.01% vs 35.30%)',
+          owner: 'Sr. PE',
+          due: '2026-12-21',
+          status: 'Done',
+          notes: 'นำข้อมูล Audit ล่าสุดวันที่ 15 ธ.ค. 69 เข้าประชุม Site Meeting'
+        },
+        {
+          id: 'm-2',
+          phase: 'M',
+          m5: 'Material',
+          impact: 'Time',
+          title: 'Early Warning วัสดุเข้าหน้างานช่วงวันหยุดปีใหม่',
+          owner: 'จัดซื้อ / PE',
+          due: '2026-12-23',
+          status: 'Risk',
+          notes: 'ยืนยันสต็อกปูน เหล็ก อิฐ และแผ่นพื้นสำเร็จรูปก่อนร้านค้าหยุดปีใหม่'
+        }
+      ],
+      rfa: [
+        {
+          id: 'rfa-1',
+          item: 'แบบหล่อคานชั้น 2 (2 ชุด) & แผนหมุนเวียน (WBS 124)',
+          cat: 'โครงสร้างชั้น 2',
+          submit: '2026-12-15',
+          lead: 5,
+          due: '2026-12-20',
+          status: 'รออนุมัติ'
+        },
+        {
+          id: 'rfa-2',
+          item: 'แผ่นพื้นสำเร็จรูปชั้น 1-2 (WBS 122)',
+          cat: 'โครงสร้าง',
+          submit: '2026-12-15',
+          lead: 7,
+          due: '2026-12-22',
+          status: 'สั่งซื้อแล้ว'
+        },
+        {
+          id: 'rfa-3',
+          item: 'RFA วงกบประตู-หน้าต่างไม้ชั้นล่าง (WBS 130)',
+          cat: 'สถาปัตย์',
+          submit: '2026-12-18',
+          lead: 14,
+          due: '2027-01-01',
+          status: 'กำลังจัดทำ'
+        },
+        {
+          id: 'rfa-4',
+          item: 'ท่อ Sleeve & ระบบกรองสระว่ายน้ำ (WBS 120)',
+          cat: 'สระว่ายน้ำ',
+          submit: '2026-12-10',
+          lead: 7,
+          due: '2026-12-17',
+          status: 'รออนุมัติ'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activePhaseFilter = 'ALL';
+    let active5MFilter = 'ALL';
+    let sCurveChart = null;
+    let radar5MChart = null;
+
+    // Import & Auto-Analysis state
+    let importedWorkbook = null;
+    let importedHtmlTables = [];
+    let importedSourceType = ''; // 'excel' | 'html' | 'json'
+    let importedRawRows = [];
+    let importedHeaders = [];
+    let latestAnalysis = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.weekly) && Array.isArray(parsed.pdcm)) {
+            if (typeof parsed.manual5MMode !== 'boolean') parsed.manual5MMode = false;
+            if (!parsed.manual5M || typeof parsed.manual5M !== 'object') {
+              parsed.manual5M = { Man: 0, Material: 0, Money: 0, Method: 0, Machine: 0 };
+            }
+            return parsed;
+          }
+        }
+      } catch (e) { console.warn(e); }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn(e); }
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'success' ? 'border-emerald-400' : type === 'warning' ? 'border-amber-400' : 'border-rose-400';
+      el.className = `bg-navy-900 text-white border-l-4 ${border} px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2600);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatThaiDate(str) {
+      if (!str) return '-';
+      const d = new Date(str + 'T00:00:00');
+      if (isNaN(d.getTime())) return str;
+      const m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `${d.getDate()} ${m[d.getMonth()]} ${(d.getFullYear() + 543) % 100}`;
+    }
+
+    function switchTab(name) {
+      ['exec', 'weekly', 'pdcm', 'rfa', 'import'].forEach(t => {
+        const panel = document.getElementById(`tab-content-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== name);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          if (t === name) {
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-slate-600');
+          } else {
+            btn.classList.remove('tab-active');
+            btn.classList.add('text-slate-600');
+          }
+        }
+      });
+      if (name === 'exec') {
+        renderExecSummary();
+        if (sCurveChart) sCurveChart.resize();
+        if (radar5MChart) radar5MChart.resize();
+      }
+    }
+
+    function triggerQuickImport() {
+      switchTab('import');
+      const fileInput = document.getElementById('progress-file-input');
+      if (fileInput) fileInput.click();
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Done': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'เสร็จสิ้น': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'ถึงหน้างานแล้ว': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'In Progress': 'bg-blue-100 text-blue-800 border-blue-200',
+        'สั่งซื้อแล้ว': 'bg-blue-100 text-blue-800 border-blue-200',
+        'Pending': 'bg-slate-100 text-slate-700 border-slate-300',
+        'กำลังจัดทำ': 'bg-slate-100 text-slate-700 border-slate-300',
+        'รออนุมัติ': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Delayed': 'bg-rose-100 text-rose-700 border-rose-200',
+        'Risk': 'bg-rose-100 text-rose-700 border-rose-200',
+      };
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold border ${map[status] || 'bg-slate-100 text-slate-700 border-slate-200'} whitespace-nowrap">${esc(status)}</span>`;
+    }
+
+    function get5MBadge(m) {
+      const map = {
+        'Man': 'bg-sky-100 text-sky-800',
+        'Material': 'bg-amber-100 text-amber-800',
+        'Money': 'bg-emerald-100 text-emerald-800',
+        'Method': 'bg-purple-100 text-purple-800',
+        'Machine': 'bg-slate-200 text-slate-800',
+      };
+      return `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${map[m] || 'bg-slate-100 text-slate-700'}">${esc(m)}</span>`;
+    }
+
+    function getImpactBadge(imp) {
+      const map = {
+        'Time': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Cost': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Quality': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      };
+      return `<span class="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold ${map[imp] || 'bg-slate-50 text-slate-600'}">${esc(imp)}</span>`;
+    }
+
+    function statusToScore(status) {
+      if (status === 'Done') return 100;
+      if (status === 'In Progress') return 65;
+      if (status === 'Pending') return 30;
+      if (status === 'Risk') return 15;
+      return 0;
+    }
+
+    function computeAuto5MScores() {
+      const categories = ['Man', 'Material', 'Money', 'Method', 'Machine'];
+      const scores = {};
+      let totalAll = 0;
+      let countAll = 0;
+      categories.forEach(cat => {
+        const items = state.pdcm.filter(i => i.m5 === cat);
+        if (items.length === 0) {
+          scores[cat] = 0;
+        } else {
+          const sum = items.reduce((s, i) => s + statusToScore(i.status), 0);
+          scores[cat] = Math.round(sum / items.length);
+          totalAll += sum;
+          countAll += items.length;
+        }
+      });
+      const overall = countAll > 0 ? Math.round(totalAll / countAll) : 0;
+      return { scores, overall };
+    }
+
+    function compute5MScores() {
+      if (state.manual5MMode && state.manual5M) {
+        const categories = ['Man', 'Material', 'Money', 'Method', 'Machine'];
+        const scores = {};
+        let sum = 0;
+        categories.forEach(cat => {
+          const val = Math.max(0, Math.min(100, Math.round(parseFloat(state.manual5M[cat]) || 0)));
+          scores[cat] = val;
+          sum += val;
+        });
+        return { scores, overall: Math.round(sum / categories.length), isManual: true };
+      }
+      const auto = computeAuto5MScores();
+      return { scores: auto.scores, overall: auto.overall, isManual: false };
+    }
+
+    function sync5MControls(scores, isManual) {
+      const categories = ['Man', 'Material', 'Money', 'Method', 'Machine'];
+      categories.forEach(cat => {
+        const slider = document.getElementById(`slider-5m-${cat}`);
+        const num = document.getElementById(`num-5m-${cat}`);
+        const val = scores[cat] ?? 0;
+        if (slider) slider.value = val;
+        if (num) num.value = val;
+      });
+
+      const btnAuto = document.getElementById('btn-5m-auto');
+      const btnManual = document.getElementById('btn-5m-manual');
+      const subtitle = document.getElementById('radar-5m-subtitle');
+      if (btnAuto && btnManual) {
+        if (isManual) {
+          btnManual.className = 'px-2.5 py-1 rounded-md transition bg-sky-600 text-white shadow-sm';
+          btnAuto.className = 'px-2.5 py-1 rounded-md transition text-slate-600 hover:text-navy-900';
+          if (subtitle) subtitle.textContent = 'กำลังแสดงค่าที่ปรับเอง (Manual Override)';
+        } else {
+          btnAuto.className = 'px-2.5 py-1 rounded-md transition bg-navy-900 text-white shadow-sm';
+          btnManual.className = 'px-2.5 py-1 rounded-md transition text-slate-600 hover:text-navy-900';
+          if (subtitle) subtitle.textContent = 'คะแนนความพร้อมแบบเรียลไทม์จาก PDCM × 5M Matrix';
+        }
+      }
+    }
+
+    function set5MMode(isManual) {
+      if (isManual && !state.manual5MMode) {
+        const { scores } = computeAuto5MScores();
+        state.manual5M = { ...scores };
+      }
+      state.manual5MMode = isManual;
+      saveState();
+      updateAllMetrics();
+      showToast(isManual ? 'สลับเป็นโหมดปรับคะแนน 5M เอง (Manual)' : 'สลับกลับเป็นคำนวณจาก PDCM อัตโนมัติ');
+    }
+
+    function onManual5MInput(cat, rawVal) {
+      const val = Math.max(0, Math.min(100, Math.round(parseFloat(rawVal) || 0)));
+      if (!state.manual5MMode) {
+        const { scores } = computeAuto5MScores();
+        state.manual5M = { ...scores };
+        state.manual5MMode = true;
+      }
+      state.manual5M[cat] = val;
+      saveState();
+      updateAllMetrics();
+    }
+
+    function reset5MToAuto() {
+      const { scores } = computeAuto5MScores();
+      state.manual5M = { ...scores };
+      state.manual5MMode = false;
+      saveState();
+      updateAllMetrics();
+      showToast('รีเซ็ตคะแนน 5M กลับเป็นค่าคำนวณจาก PDCM แล้ว');
+    }
+
+    function onHeaderProgressChange() {
+      state.baseline = parseFloat(document.getElementById('hdr-baseline').value) || 0;
+      state.actual = parseFloat(document.getElementById('hdr-actual').value) || 0;
+      saveState();
+      updateAllMetrics();
+    }
+
+    function updateIronKPIs() {
+      state.costCtrl = parseFloat(document.getElementById('input-cost-ctrl').value) || 0;
+      state.qcRate = parseFloat(document.getElementById('input-qc-rate').value) || 0;
+      document.getElementById('print-cost-ctrl').textContent = state.costCtrl.toFixed(1) + '%';
+      document.getElementById('print-qc-rate').textContent = state.qcRate.toFixed(1) + '%';
+      saveState();
+
+      const cpi = (state.costCtrl / 100).toFixed(2);
+      const cpiBadge = document.getElementById('kpi-cpi-badge');
+      cpiBadge.textContent = `CPI ${cpi}`;
+      cpiBadge.className = state.costCtrl >= 95
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+
+      const qcBadge = document.getElementById('kpi-qc-badge');
+      qcBadge.textContent = state.qcRate >= 90 ? 'Pass Target' : 'Need QC Action';
+      qcBadge.className = state.qcRate >= 90
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+    }
+
+    function updateAllMetrics() {
+      const variance = state.actual - state.baseline;
+      const spi = state.baseline > 0 ? (state.actual / state.baseline) : 1;
+      const sign = variance > 0 ? '+' : '';
+
+      // Header variance badge
+      const hdrBadge = document.getElementById('hdr-variance-badge');
+      hdrBadge.textContent = `${sign}${variance.toFixed(2)}%`;
+      hdrBadge.className = variance < 0
+        ? 'ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40'
+        : 'ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+      // KPI Time Card
+      const totalAdded = state.weekly.reduce((s, w) => s + (parseFloat(w.target) || 0), 0);
+      const endTarget = Math.min(100, state.actual + totalAdded);
+      document.getElementById('kpi-time-var').textContent = `${sign}${variance.toFixed(2)}%`;
+      document.getElementById('kpi-time-var').className = variance < 0 ? 'text-2xl font-bold text-rose-600' : 'text-2xl font-bold text-emerald-600';
+      document.getElementById('kpi-spi-badge').textContent = `SPI ${spi.toFixed(2)}`;
+      document.getElementById('kpi-spi-badge').className = spi < 0.9
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700'
+        : spi < 1.0
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+      document.getElementById('kpi-time-sub').textContent = `Baseline ${state.baseline.toFixed(2)}% | Actual ${state.actual.toFixed(2)}% | เป้าจบ W4: ${endTarget.toFixed(1)}%`;
+
+      // 5M Readiness KPI
+      const { scores, overall, isManual } = compute5MScores();
+      document.getElementById('kpi-5m-score').textContent = `${overall}%`;
+      document.getElementById('kpi-5m-bar').style.width = `${overall}%`;
+      const kpi5mBadge = document.getElementById('kpi-5m-badge');
+      const kpi5mSub = document.getElementById('kpi-5m-sub');
+      if (kpi5mBadge) {
+        if (isManual) {
+          kpi5mBadge.textContent = 'ปรับค่าเอง (Manual)';
+          kpi5mBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800';
+        } else {
+          kpi5mBadge.textContent = 'คำนวณอัตโนมัติ';
+          kpi5mBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+      }
+      if (kpi5mSub) {
+        kpi5mSub.textContent = isManual ? 'ปรับค่าเอง' : 'จาก PDCM Matrix';
+      }
+      document.getElementById('pdcm-badge-count').textContent = state.pdcm.length;
+      document.getElementById('rfa-badge-count').textContent = state.rfa.length;
+
+      sync5MControls(scores, isManual);
+      updateIronKPIs();
+      updateCharts(scores);
+      renderExecSummary();
+    }
+
+    function updateCharts(scores5M) {
+      // 1. S-Curve
+      const weeks = ['W1', 'W2', 'W3', 'W4'];
+      const wGain = { W1: 0, W2: 0, W3: 0, W4: 0 };
+      const wAct = { W1: 0, W2: 0, W3: 0, W4: 0 };
+      state.weekly.forEach(item => {
+        if (wGain[item.week] !== undefined) {
+          wGain[item.week] += parseFloat(item.target) || 0;
+          wAct[item.week] += parseFloat(item.actual) || 0;
+        }
+      });
+
+      const baselineSeries = [
+        +state.baseline.toFixed(2),
+        +Math.min(100, state.baseline + 2.2).toFixed(2),
+        +Math.min(100, state.baseline + 4.4).toFixed(2),
+        +Math.min(100, state.baseline + 6.6).toFixed(2),
+        +Math.min(100, state.baseline + 8.8).toFixed(2),
+      ];
+
+      let runRec = state.actual;
+      const recoverySeries = [+state.actual.toFixed(2)];
+      weeks.forEach(w => { runRec = Math.min(100, runRec + wGain[w]); recoverySeries.push(+runRec.toFixed(2)); });
+
+      let runAct = state.actual;
+      const actualSeries = [+state.actual.toFixed(2)];
+      weeks.forEach(w => {
+        if (wAct[w] > 0) {
+          runAct = Math.min(100, runAct + wAct[w]);
+          actualSeries.push(+runAct.toFixed(2));
+        } else {
+          actualSeries.push(null);
+        }
+      });
+
+      const ctxS = document.getElementById('sCurveChart').getContext('2d');
+      if (sCurveChart) {
+        sCurveChart.data.datasets[0].data = baselineSeries;
+        sCurveChart.data.datasets[1].data = recoverySeries;
+        sCurveChart.data.datasets[2].data = actualSeries;
+        sCurveChart.update();
+      } else {
+        sCurveChart = new Chart(ctxS, {
+          type: 'line',
+          data: {
+            labels: ['15 ธ.ค.', 'จบ W1', 'จบ W2', 'จบ W3', 'จบ W4'],
+            datasets: [
+              { label: 'Baseline %', data: baselineSeries, borderColor: '#64748b', borderDash: [6, 4], borderWidth: 2, tension: 0.25, pointRadius: 4 },
+              { label: 'Recovery Plan %', data: recoverySeries, borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.12)', fill: true, borderWidth: 3, tension: 0.25, pointRadius: 5 },
+              { label: 'Actual %', data: actualSeries, borderColor: '#e11d48', backgroundColor: '#e11d48', borderWidth: 3, pointRadius: 5 },
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { ticks: { callback: v => v + '%', font: { family: 'Prompt', size: 11 } }, grid: { color: '#e2e8f0' } },
+              x: { ticks: { font: { family: 'Prompt', size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. 5M Radar Chart
+      const radarData = [scores5M.Man, scores5M.Material, scores5M.Money, scores5M.Method, scores5M.Machine];
+      const ctxR = document.getElementById('radar5MChart').getContext('2d');
+      if (radar5MChart) {
+        radar5MChart.data.datasets[0].data = radarData;
+        radar5MChart.update();
+      } else {
+        radar5MChart = new Chart(ctxR, {
+          type: 'radar',
+          data: {
+            labels: ['Man (คน)', 'Material (วัสดุ)', 'Money (เงิน)', 'Method (วิธี)', 'Machine (เครื่องจักร)'],
+            datasets: [{
+              label: 'ความพร้อม 5M (%)',
+              data: radarData,
+              backgroundColor: 'rgba(15, 30, 51, 0.18)',
+              borderColor: '#0f1e33',
+              pointBackgroundColor: '#d97706',
+              pointBorderColor: '#fff',
+              pointRadius: 4,
+              borderWidth: 2,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0, max: 100,
+                ticks: { stepSize: 25, backdropColor: 'transparent', font: { size: 10 } },
+                pointLabels: { font: { family: 'Prompt', size: 11, weight: '600' }, color: '#0f1e33' }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    function renderExecSummary() {
+      const grid = document.getElementById('exec-week-grid');
+      grid.innerHTML = ['W1', 'W2', 'W3', 'W4'].map(w => {
+        const items = state.weekly.filter(i => i.week === w);
+        const pct = items.reduce((s, i) => s + (parseFloat(i.target) || 0), 0);
+        const men = items.reduce((s, i) => s + (parseInt(i.manpower) || 0), 0);
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-1.5 mb-2">
+              <div><strong class="text-navy-900 text-sm">${w}</strong> <span class="text-[11px] text-slate-500 block">${WEEK_INFO[w].range}</span></div>
+              <div class="text-right"><strong class="text-emerald-700 text-sm">+${pct.toFixed(1)}%</strong> <span class="text-[11px] text-slate-500 block">${men} คน</span></div>
+            </div>
+            <ul class="space-y-1 text-xs text-slate-700">
+              ${items.length ? items.map(i => `<li>&bull; <strong>${esc(i.scope)}:</strong> ${esc(i.desc)}</li>`).join('') : '<li class="text-slate-400">ไม่มีรายการ</li>'}
+            </ul>
+          </div>
+        `;
+      }).join('');
+
+      const supList = document.getElementById('exec-support-list');
+      const supports = state.weekly.filter(i => i.support && i.support.trim());
+      supList.innerHTML = supports.length
+        ? supports.map(s => `<li><strong>[${s.week}] ${esc(s.scope)}:</strong> ${esc(s.support)}</li>`).join('')
+        : '<li class="text-slate-400">ไม่มีรายการ</li>';
+
+      const riskList = document.getElementById('exec-risk-list');
+      const risks = state.pdcm.filter(p => p.status === 'Risk');
+      riskList.innerHTML = risks.length
+        ? risks.map(r => `<li><strong>[${r.phase}-${r.m5}] ${esc(r.title)}:</strong> ${esc(r.notes || '-')}</li>`).join('')
+        : '<li class="text-emerald-600">ไม่มีรายการความเสี่ยงระดับ Risk ในขณะนี้</li>';
+    }
+
+    // Weekly Table
+    function renderWeeklyTable() {
+      const f = document.getElementById('filter-week').value;
+      const tbody = document.getElementById('weekly-table-body');
+      const rows = state.weekly.filter(i => f === 'ALL' || i.week === f).sort((a, b) => a.week.localeCompare(b.week));
+      tbody.innerHTML = rows.length ? rows.map(item => `
+        <tr class="hover:bg-slate-50 align-top">
+          <td class="py-3 px-3">
+            <span class="font-bold text-navy-900 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded text-[11px]">${item.week}</span>
+            <div class="text-[11px] text-slate-500 mt-1">${WEEK_INFO[item.week]?.range || ''}</div>
+          </td>
+          <td class="py-3 px-3 font-semibold text-navy-900">${esc(item.scope)}</td>
+          <td class="py-3 px-3 text-slate-700">${esc(item.desc)}</td>
+          <td class="py-3 px-2 text-center font-bold text-emerald-700">+${parseFloat(item.target).toFixed(1)}%</td>
+          <td class="py-3 px-2 text-center font-semibold text-blue-700">${parseFloat(item.actual).toFixed(1)}%</td>
+          <td class="py-3 px-2 text-center font-medium">${item.manpower} คน</td>
+          <td class="py-3 px-3 text-slate-700">${esc(item.recovery || '-')}</td>
+          <td class="py-3 px-3 text-amber-900 bg-amber-50/40">${esc(item.support || '-')}</td>
+          <td class="py-3 px-2 text-slate-600">${esc(item.owner || '-')}</td>
+          <td class="py-3 px-2 text-center">${getStatusBadge(item.status)}</td>
+          <td class="py-3 px-2 text-center whitespace-nowrap">
+            <button onclick="openWeeklyModal('${item.id}')" class="p-1 text-blue-600 hover:bg-blue-50 rounded">✏️</button>
+            <button onclick="deleteWeeklyItem('${item.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded">🗑️</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="11" class="py-8 text-center text-xs text-slate-400">ยังไม่มีรายการงาน — สามารถกดปุ่ม "เพิ่มรายการงาน W1–W4" หรือไปที่แท็บ Import เพื่อนำเข้าไฟล์ Excel / HTML</td></tr>`;
+    }
+
+    // PDCM Matrix
+    function setPdcmPhaseFilter(phase) {
+      activePhaseFilter = phase;
+      document.querySelectorAll('[data-phase-btn]').forEach(b => b.classList.toggle('filter-active', b.dataset.phaseBtn === phase));
+      renderPdcmMatrix();
+    }
+    function setPdcm5MFilter(m5) {
+      active5MFilter = m5;
+      document.querySelectorAll('[data-5m-btn]').forEach(b => b.classList.toggle('filter-active', b.dataset['5mBtn'] === m5));
+      renderPdcmMatrix();
+    }
+
+    function renderPdcmMatrix() {
+      const container = document.getElementById('pdcm-container');
+      const phases = activePhaseFilter === 'ALL' ? ['P', 'D', 'C', 'M'] : [activePhaseFilter];
+
+      container.innerHTML = phases.map(p => {
+        const items = state.pdcm.filter(i => i.phase === p && (active5MFilter === 'ALL' || i.m5 === active5MFilter));
+        const info = PHASE_INFO[p];
+        return `
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="${info.color} text-white px-4 py-2.5 flex justify-between items-center">
+              <h3 class="font-bold text-sm">${info.title}</h3>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full">${items.length} รายการ</span>
+            </div>
+            <div class="divide-y divide-slate-200">
+              ${items.length ? items.map(item => `
+                <div class="p-3.5 hover:bg-slate-50 transition flex flex-col lg:flex-row lg:items-center gap-3">
+                  <div class="flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${get5MBadge(item.m5)}
+                      ${getImpactBadge(item.impact)}
+                      <span class="text-sm font-semibold text-navy-900">${esc(item.title)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600">${esc(item.notes || '-')}</p>
+                    <div class="flex flex-wrap gap-3 text-[11px] text-slate-400">
+                      <span>ผู้รับผิดชอบ: <strong class="text-slate-600">${esc(item.owner || '-')}</strong></span>
+                      <span>กำหนด: <strong class="text-slate-600">${formatThaiDate(item.due)}</strong></span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <select onchange="quickChangePdcmStatus('${item.id}', this.value)"
+                      class="text-xs font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                      <option value="Pending" ${item.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                      <option value="In Progress" ${item.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                      <option value="Done" ${item.status === 'Done' ? 'selected' : ''}>Done</option>
+                      <option value="Risk" ${item.status === 'Risk' ? 'selected' : ''}>Risk</option>
+                    </select>
+                    <button onclick="openPdcmModal('${item.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg text-xs" title="แก้ไข">✏️</button>
+                    <button onclick="deletePdcmItem('${item.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg text-xs" title="ลบ">🗑️</button>
+                  </div>
+                </div>
+              `).join('') : '<div class="p-6 text-center text-xs text-slate-400">ไม่มีรายการในหมวดตัวกรองนี้</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickChangePdcmStatus(id, newStatus) {
+      const item = state.pdcm.find(i => i.id === id);
+      if (item) {
+        item.status = newStatus;
+        saveState();
+        updateAllMetrics();
+        showToast(`อัปเดตสถานะเป็น ${newStatus} แล้ว`);
+      }
+    }
+
+    // RFA Table
+    function renderRfaTable() {
+      const tbody = document.getElementById('rfa-table-body');
+      tbody.innerHTML = state.rfa.length ? state.rfa.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-semibold text-navy-900">${esc(r.item)}</td>
+          <td class="py-3 px-3 text-slate-600">${esc(r.cat)}</td>
+          <td class="py-3 px-3 text-center text-slate-600">${formatThaiDate(r.submit)}</td>
+          <td class="py-3 px-3 text-center font-medium">${r.lead} วัน</td>
+          <td class="py-3 px-3 text-center font-semibold text-amber-700">${formatThaiDate(r.due)}</td>
+          <td class="py-3 px-3 text-center">${getStatusBadge(r.status)}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">
+            <button onclick="openRfaModal('${r.id}')" class="p-1 text-blue-600 hover:bg-blue-50 rounded">✏️</button>
+            <button onclick="deleteRfaItem('${r.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded">🗑️</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">ยังไม่มีรายการ RFA / วัสดุ</td></tr>`;
+    }
+
+    // Modals: Weekly
+    function openWeeklyModal(id = null) {
+      document.getElementById('weekly-form').reset();
+      document.getElementById('w-id').value = id || '';
+      if (id) {
+        const i = state.weekly.find(x => x.id === id);
+        if (i) {
+          document.getElementById('w-week').value = i.week;
+          document.getElementById('w-scope').value = i.scope;
+          document.getElementById('w-desc').value = i.desc;
+          document.getElementById('w-target').value = i.target;
+          document.getElementById('w-actual').value = i.actual;
+          document.getElementById('w-manpower').value = i.manpower;
+          document.getElementById('w-status').value = i.status;
+          document.getElementById('w-recovery').value = i.recovery;
+          document.getElementById('w-owner').value = i.owner;
+          document.getElementById('w-support').value = i.support;
+        }
+      }
+      document.getElementById('weekly-modal').classList.remove('hidden');
+    }
+    function closeWeeklyModal() { document.getElementById('weekly-modal').classList.add('hidden'); }
+    function saveWeeklyItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('w-id').value;
+      const obj = {
+        id: id || 'wk-' + Date.now(),
+        week: document.getElementById('w-week').value,
+        scope: document.getElementById('w-scope').value.trim(),
+        desc: document.getElementById('w-desc').value.trim(),
+        target: parseFloat(document.getElementById('w-target').value) || 0,
+        actual: parseFloat(document.getElementById('w-actual').value) || 0,
+        manpower: parseInt(document.getElementById('w-manpower').value) || 0,
+        status: document.getElementById('w-status').value,
+        recovery: document.getElementById('w-recovery').value.trim(),
+        owner: document.getElementById('w-owner').value.trim(),
+        support: document.getElementById('w-support').value.trim(),
+      };
+      if (id) {
+        const idx = state.weekly.findIndex(x => x.id === id);
+        if (idx !== -1) state.weekly[idx] = obj;
+      } else {
+        state.weekly.push(obj);
+      }
+      saveState(); closeWeeklyModal(); renderWeeklyTable(); updateAllMetrics();
+      showToast('บันทึกรายการงานรายสัปดาห์แล้ว');
+    }
+    function deleteWeeklyItem(id) {
+      state.weekly = state.weekly.filter(x => x.id !== id);
+      saveState(); renderWeeklyTable(); updateAllMetrics();
+      showToast('ลบรายการงานแล้ว', 'warning');
+    }
+
+    // Modals: PDCM
+    function openPdcmModal(id = null) {
+      document.getElementById('pdcm-form').reset();
+      document.getElementById('p-id').value = id || '';
+      if (id) {
+        const i = state.pdcm.find(x => x.id === id);
+        if (i) {
+          document.getElementById('p-phase').value = i.phase;
+          document.getElementById('p-5m').value = i.m5;
+          document.getElementById('p-impact').value = i.impact;
+          document.getElementById('p-title').value = i.title;
+          document.getElementById('p-owner').value = i.owner;
+          document.getElementById('p-due').value = i.due;
+          document.getElementById('p-status').value = i.status;
+          document.getElementById('p-notes').value = i.notes;
+        }
+      } else {
+        document.getElementById('p-due').value = '2026-12-22';
+      }
+      document.getElementById('pdcm-modal').classList.remove('hidden');
+    }
+    function closePdcmModal() { document.getElementById('pdcm-modal').classList.add('hidden'); }
+    function savePdcmItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('p-id').value;
+      const obj = {
+        id: id || 'pd-' + Date.now(),
+        phase: document.getElementById('p-phase').value,
+        m5: document.getElementById('p-5m').value,
+        impact: document.getElementById('p-impact').value,
+        title: document.getElementById('p-title').value.trim(),
+        owner: document.getElementById('p-owner').value.trim(),
+        due: document.getElementById('p-due').value,
+        status: document.getElementById('p-status').value,
+        notes: document.getElementById('p-notes').value.trim(),
+      };
+      if (id) {
+        const idx = state.pdcm.findIndex(x => x.id === id);
+        if (idx !== -1) state.pdcm[idx] = obj;
+      } else {
+        state.pdcm.push(obj);
+      }
+      saveState(); closePdcmModal(); renderPdcmMatrix(); updateAllMetrics();
+      showToast('บันทึกรายการ PDCM × 5M แล้ว');
+    }
+    function deletePdcmItem(id) {
+      state.pdcm = state.pdcm.filter(x => x.id !== id);
+      saveState(); renderPdcmMatrix(); updateAllMetrics();
+      showToast('ลบรายการควบคุมแล้ว', 'warning');
+    }
+
+    // Modals: RFA
+    function autoCalcRfaDue() {
+      const s = document.getElementById('r-submit').value;
+      const l = parseInt(document.getElementById('r-lead').value) || 0;
+      if (s) {
+        const d = new Date(s + 'T00:00:00');
+        d.setDate(d.getDate() + l);
+        document.getElementById('r-due').value = d.toISOString().split('T')[0];
+      }
+    }
+    function openRfaModal(id = null) {
+      document.getElementById('rfa-form').reset();
+      document.getElementById('r-id').value = id || '';
+      if (id) {
+        const i = state.rfa.find(x => x.id === id);
+        if (i) {
+          document.getElementById('r-item').value = i.item;
+          document.getElementById('r-cat').value = i.cat;
+          document.getElementById('r-lead').value = i.lead;
+          document.getElementById('r-submit').value = i.submit;
+          document.getElementById('r-due').value = i.due;
+          document.getElementById('r-status').value = i.status;
+        }
+      } else {
+        document.getElementById('r-submit').value = '2026-12-18';
+        autoCalcRfaDue();
+      }
+      document.getElementById('rfa-modal').classList.remove('hidden');
+    }
+    function closeRfaModal() { document.getElementById('rfa-modal').classList.add('hidden'); }
+    function saveRfaItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('r-id').value;
+      const obj = {
+        id: id || 'rfa-' + Date.now(),
+        item: document.getElementById('r-item').value.trim(),
+        cat: document.getElementById('r-cat').value.trim(),
+        lead: parseInt(document.getElementById('r-lead').value) || 0,
+        submit: document.getElementById('r-submit').value,
+        due: document.getElementById('r-due').value,
+        status: document.getElementById('r-status').value,
+      };
+      if (id) {
+        const idx = state.rfa.findIndex(x => x.id === id);
+        if (idx !== -1) state.rfa[idx] = obj;
+      } else {
+        state.rfa.push(obj);
+      }
+      saveState(); closeRfaModal(); renderRfaTable(); updateAllMetrics();
+      showToast('บันทึกรายการ RFA แล้ว');
+    }
+    function deleteRfaItem(id) {
+      state.rfa = state.rfa.filter(x => x.id !== id);
+      saveState(); renderRfaTable(); updateAllMetrics();
+      showToast('ลบรายการ RFA แล้ว', 'warning');
+    }
+
+    // Reset
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function confirmClearAllData() {
+      state.weekly = [];
+      state.pdcm = [];
+      state.rfa = [];
+      state.baseline = 0;
+      state.actual = 0;
+      state.manual5MMode = false;
+      state.manual5M = { Man: 0, Material: 0, Money: 0, Method: 0, Machine: 0 };
+
+      importedWorkbook = null;
+      importedHtmlTables = [];
+      importedSourceType = '';
+      importedRawRows = [];
+      importedHeaders = [];
+      latestAnalysis = null;
+
+      const fileInput = document.getElementById('progress-file-input');
+      if (fileInput) fileInput.value = '';
+      const uploadedName = document.getElementById('uploaded-file-name');
+      if (uploadedName) { uploadedName.textContent = ''; uploadedName.classList.add('hidden'); }
+      const mappingPanel = document.getElementById('mapping-panel');
+      if (mappingPanel) mappingPanel.classList.add('hidden');
+      const resultsPanel = document.getElementById('analysis-results-panel');
+      if (resultsPanel) resultsPanel.classList.add('hidden');
+      const autoBanner = document.getElementById('auto-apply-banner');
+      if (autoBanner) autoBanner.classList.add('hidden');
+      const importBadge = document.getElementById('import-badge-count');
+      if (importBadge) { importBadge.textContent = '0'; importBadge.classList.add('hidden'); }
+
+      saveState();
+      init();
+      closeResetModal();
+      switchTab('import');
+      showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว พร้อมนำเข้าไฟล์ใหม่');
+    }
+    function confirmResetData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      init();
+      closeResetModal();
+      showToast('คืนค่าข้อมูลตัวอย่างเรียบร้อยแล้ว');
+    }
+
+    // CSV Export with UTF-8 BOM
+    function exportCSV() {
+      const headers = ['Section', 'Phase/Week', '5M/Scope', 'Impact/Target%', 'Title/Desc', 'Owner', 'Due/Support', 'Status', 'Notes/Recovery'];
+      const rows = [];
+      state.weekly.forEach(w => {
+        rows.push(['Weekly Plan', w.week, w.scope, `+${w.target}%`, w.desc, w.owner, w.support, w.status, w.recovery]);
+      });
+      state.pdcm.forEach(p => {
+        rows.push(['PDCM x 5M', p.phase, p.m5, p.impact, p.title, p.owner, p.due, p.status, p.notes]);
+      });
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'AYB_Recovery_Plan_PDCM_5M_BaanChamchan.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
+    }
+
+    function init() {
+      document.getElementById('hdr-baseline').value = state.baseline;
+      document.getElementById('hdr-actual').value = state.actual;
+      document.getElementById('input-cost-ctrl').value = state.costCtrl;
+      document.getElementById('input-qc-rate').value = state.qcRate;
+      renderWeeklyTable();
+      renderPdcmMatrix();
+      renderRfaTable();
+      updateAllMetrics();
+    }
+
+    // =====================================================
+    // IMPORT PROGRESS FILE (EXCEL / HTML / CSV / JSON) & AUTO-ANALYSIS
+    // =====================================================
+    const SAMPLE_PROGRESS_DATA = [
+      {
+        'หมวดงาน / รายการ': '1.1 WBS 101 ทำที่จอดรถ',
+        'แผนงาน (%)': 100.0,
+        'ทำจริง (%)': 95.0,
+        'น้ำหนักงาน (%)': 5,
+        'หมายเหตุ / สาเหตุ': 'เลยกำหนด 25 วัน เก็บงานที่จอดรถส่วนที่เหลือ 5% (ทำขนาน)',
+        'ผู้รับผิดชอบ': 'โฟร์แมน'
+      },
+      {
+        'หมวดงาน / รายการ': '3.7 WBS 119 - งานพื้น คสล.เทกับที่ชั้นล่าง',
+        'แผนงาน (%)': 100.0,
+        'ทำจริง (%)': 20.0,
+        'น้ำหนักงาน (%)': 20,
+        'หมายเหตุ / สาเหตุ': 'เลยกำหนด 16 วัน งานค้างเร่งด่วน เทพื้นชั้นล่าง (4 วัน)',
+        'ผู้รับผิดชอบ': 'วิศวกรโครงการ'
+      },
+      {
+        'หมวดงาน / รายการ': '3.8 WBS 120 - งานผนัง คสล.เทกับที่สระว่ายน้ำ',
+        'แผนงาน (%)': 100.0,
+        'ทำจริง (%)': 76.0,
+        'น้ำหนักงาน (%)': 15,
+        'หมายเหตุ / สาเหตุ': 'เลยกำหนด 17 วัน งานค้างเร่งด่วน เทผนังสระว่ายน้ำ (4 วัน)',
+        'ผู้รับผิดชอบ': 'โฟร์แมน / ทีมสระ'
+      },
+      {
+        'หมวดงาน / รายการ': '4.1 WBS 122 - งานพื้นสำเร็จรูปชั้น 1',
+        'แผนงาน (%)': 100.0,
+        'ทำจริง (%)': 0.0,
+        'น้ำหนักงาน (%)': 15,
+        'หมายเหตุ / สาเหตุ': 'เลยกำหนด 12 วัน เลื่อนเริ่มหลังพื้นชั้นล่างเสร็จ (4 วัน)',
+        'ผู้รับผิดชอบ': 'วิศวกรโครงการ'
+      },
+      {
+        'หมวดงาน / รายการ': '4.2 WBS 123 - งานเสา คสล.ชั้น 1',
+        'แผนงาน (%)': 100.0,
+        'ทำจริง (%)': 20.0,
+        'น้ำหนักงาน (%)': 20,
+        'หมายเหตุ / สาเหตุ': 'เลยกำหนด 13 วัน งานค้าง 89% ตั้งแบบหล่อเสาชั้น 1 (5 วัน)',
+        'ผู้รับผิดชอบ': 'วิศวกรโครงการ'
+      },
+      {
+        'หมวดงาน / รายการ': '4.3 WBS 124 - งานคาน คสล.ชั้น 2',
+        'แผนงาน (%)': 81.3,
+        'ทำจริง (%)': 0.0,
+        'น้ำหนักงาน (%)': 25,
+        'หมายเหตุ / สาเหตุ': 'ช้ากว่าแผน 81.3% เร่งรัดแบบหล่อ 2 ชุด ลดจาก 25 เหลือ 16 วัน',
+        'ผู้รับผิดชอบ': 'วิศวกรโครงการ'
+      }
+    ];
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('border-sky-600', 'bg-sky-100');
+    }
+    function handleDragLeave(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-sky-600', 'bg-sky-100');
+    }
+    function handleFileDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-sky-600', 'bg-sky-100');
+      const file = e.dataTransfer.files[0];
+      if (file) processUploadedFile(file);
+    }
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (file) processUploadedFile(file);
+      e.target.value = '';
+    }
+
+    function parseHtmlTables(htmlString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, 'text/html');
+      const tableEls = Array.from(doc.querySelectorAll('table'));
+      const extracted = [];
+
+      tableEls.forEach((tbl, tIdx) => {
+        const trs = Array.from(tbl.querySelectorAll('tr'));
+        if (trs.length < 2) return;
+
+        // First row with cells becomes header
+        const headerCells = Array.from(trs[0].querySelectorAll('th, td'));
+        if (!headerCells.length) return;
+        const headers = headerCells.map((cell, cIdx) => {
+          const txt = (cell.textContent || '').replace(/\s+/g, ' ').trim();
+          return txt || `Column_${cIdx + 1}`;
+        });
+
+        const rows = [];
+        for (let r = 1; r < trs.length; r++) {
+          const cells = Array.from(trs[r].querySelectorAll('td, th'));
+          if (!cells.length) continue;
+          const obj = {};
+          let hasData = false;
+          headers.forEach((h, cIdx) => {
+            const val = cells[cIdx] ? (cells[cIdx].textContent || '').replace(/\s+/g, ' ').trim() : '';
+            if (val) hasData = true;
+            obj[h] = val;
+          });
+          if (hasData) rows.push(obj);
+        }
+
+        if (rows.length > 0) {
+          extracted.push({
+            label: `ตารางที่ ${extracted.length + 1} (${rows.length} แถว)`,
+            rows
+          });
+        }
+      });
+
+      return extracted;
+    }
+
+    function processUploadedFile(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const nameEl = document.getElementById('uploaded-file-name');
+      nameEl.textContent = `ไฟล์ที่อัปโหลด: ${file.name}`;
+      nameEl.classList.remove('hidden');
+
+      const reader = new FileReader();
+
+      if (ext === 'html' || ext === 'htm') {
+        reader.onload = (ev) => {
+          try {
+            const tables = parseHtmlTables(ev.target.result);
+            if (!tables.length) {
+              showToast('ไม่พบตารางข้อมูล (<table>) ที่มีอย่างน้อย 2 แถวในไฟล์ HTML นี้', 'warning');
+              return;
+            }
+            importedWorkbook = null;
+            importedHtmlTables = tables;
+            importedSourceType = 'html';
+
+            const sheetSelect = document.getElementById('sheet-selector');
+            const sheetLabel = document.getElementById('sheet-selector-label');
+            if (sheetLabel) sheetLabel.textContent = 'เลือกตาราง HTML:';
+            sheetSelect.innerHTML = tables.map((t, idx) => `<option value="${idx}">${esc(t.label)}</option>`).join('');
+            document.getElementById('sheet-selector-wrap').classList.toggle('hidden', tables.length <= 1);
+
+            setupMappingFromRows(tables[0].rows);
+            runAutoAnalysisFromMapping();
+            showToast(`อ่านไฟล์ HTML ${file.name} สำเร็จ (พบ ${tables.length} ตาราง)`);
+          } catch (err) {
+            console.error(err);
+            showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ HTML', 'error');
+          }
+        };
+        reader.readAsText(file);
+      } else if (ext === 'json') {
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const rows = Array.isArray(parsed) ? parsed : (parsed.tasks || parsed.data || parsed.rows || []);
+            if (!rows.length) {
+              showToast('ไม่พบข้อมูลรายการในไฟล์ JSON', 'warning');
+              return;
+            }
+            importedWorkbook = null;
+            importedHtmlTables = [];
+            importedSourceType = 'json';
+            document.getElementById('sheet-selector-wrap').classList.add('hidden');
+            setupMappingFromRows(rows);
+            runAutoAnalysisFromMapping();
+            showToast(`อ่านไฟล์ ${file.name} สำเร็จ (${rows.length} รายการ)`);
+          } catch (err) {
+            showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง', 'error');
+          }
+        };
+        reader.readAsText(file);
+      } else {
+        reader.onload = (ev) => {
+          try {
+            if (typeof XLSX === 'undefined') {
+              showToast('ไม่สามารถโหลดไลบรารี SheetJS ได้ กรุณาตรวจสอบอินเทอร์เน็ต', 'error');
+              return;
+            }
+            const data = new Uint8Array(ev.target.result);
+            importedWorkbook = XLSX.read(data, { type: 'array' });
+            importedHtmlTables = [];
+            importedSourceType = 'excel';
+
+            const sheetNames = importedWorkbook.SheetNames;
+            const sheetSelect = document.getElementById('sheet-selector');
+            const sheetLabel = document.getElementById('sheet-selector-label');
+            if (sheetLabel) sheetLabel.textContent = 'เลือก Sheet:';
+            sheetSelect.innerHTML = sheetNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+            document.getElementById('sheet-selector-wrap').classList.toggle('hidden', sheetNames.length <= 1);
+            loadSheetRows(sheetNames[0]);
+            runAutoAnalysisFromMapping();
+            showToast(`อ่านไฟล์ ${file.name} สำเร็จ (${sheetNames.length} Sheet)`);
+          } catch (err) {
+            console.error(err);
+            showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ Excel/CSV', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    }
+
+    function onSheetChange() {
+      const val = document.getElementById('sheet-selector').value;
+      if (importedSourceType === 'html') {
+        const idx = parseInt(val, 10);
+        if (importedHtmlTables[idx]) {
+          setupMappingFromRows(importedHtmlTables[idx].rows);
+          runAutoAnalysisFromMapping();
+        }
+      } else if (importedWorkbook && val) {
+        loadSheetRows(val);
+        runAutoAnalysisFromMapping();
+      }
+    }
+
+    function loadSheetRows(sheetName) {
+      const ws = importedWorkbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      setupMappingFromRows(rows);
+    }
+
+    function detectColumn(headers, keywords) {
+      const lowerHeaders = headers.map(h => ({ raw: h, low: String(h).toLowerCase().trim() }));
+      for (const kw of keywords) {
+        const found = lowerHeaders.find(h => h.low.includes(kw.toLowerCase()));
+        if (found) return found.raw;
+      }
+      return '';
+    }
+
+    function setupMappingFromRows(rows) {
+      importedRawRows = rows;
+      importedHeaders = rows.length ? Object.keys(rows[0]) : [];
+      const optionsHtml = `<option value="">-- ไม่ระบุ --</option>` + importedHeaders.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      ['map-task', 'map-plan', 'map-actual', 'map-weight', 'map-variance', 'map-remark', 'map-owner'].forEach(id => {
+        document.getElementById(id).innerHTML = optionsHtml;
+      });
+
+      document.getElementById('map-task').value = detectColumn(importedHeaders, ['หมวด', 'รายการ', 'task', 'activity', 'scope', 'item', 'name', 'งาน']);
+      document.getElementById('map-plan').value = detectColumn(importedHeaders, ['แผน', 'plan', 'baseline', 'target', 'schedule']);
+      document.getElementById('map-actual').value = detectColumn(importedHeaders, ['ทำจริง', 'ผลงาน', 'actual', 'progress', 'done']);
+      document.getElementById('map-weight').value = detectColumn(importedHeaders, ['น้ำหนัก', 'weight', 'wt', 'มูลค่า']);
+      document.getElementById('map-variance').value = detectColumn(importedHeaders, ['ช้า', 'ส่วนต่าง', 'variance', 'delay', 'diff']);
+      document.getElementById('map-remark').value = detectColumn(importedHeaders, ['หมายเหตุ', 'สาเหตุ', 'ปัญหา', 'remark', 'reason', 'note', 'issue']);
+      document.getElementById('map-owner').value = detectColumn(importedHeaders, ['ผู้รับผิดชอบ', 'owner', 'responsible', 'team', 'ผู้ดูแล']);
+
+      document.getElementById('mapping-panel').classList.remove('hidden');
+    }
+
+    function loadSampleProgressData() {
+      const nameEl = document.getElementById('uploaded-file-name');
+      nameEl.textContent = 'ข้อมูลตัวอย่าง: โครงการบ้านแจ่มจันทร์_Progress_Sample.xlsx';
+      nameEl.classList.remove('hidden');
+      importedWorkbook = null;
+      importedHtmlTables = [];
+      importedSourceType = '';
+      document.getElementById('sheet-selector-wrap').classList.add('hidden');
+      setupMappingFromRows(SAMPLE_PROGRESS_DATA);
+      runAutoAnalysisFromMapping();
+      showToast('โหลดข้อมูลตัวอย่างบ้านแจ่มจันทร์และวิเคราะห์เสร็จแล้ว');
+    }
+
+    function downloadSampleXLSX() {
+      if (typeof XLSX === 'undefined') {
+        showToast('ไม่สามารถโหลดไลบรารี SheetJS ได้', 'error');
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(SAMPLE_PROGRESS_DATA);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Progress_BaanChamchan');
+      XLSX.writeFile(wb, 'AYB_Progress_Sample_BaanChamchan.xlsx');
+      showToast('ดาวน์โหลดไฟล์ตัวอย่าง .xlsx เรียบร้อยแล้ว');
+    }
+
+    function parseNum(val) {
+      if (typeof val === 'number') return val;
+      const cleaned = String(val ?? '').replace(/[% ,]/g, '');
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? null : n;
+    }
+
+    function generateRecommendation(taskName, remark, variance) {
+      const text = `${taskName} ${remark}`.toLowerCase();
+      if (/วัสดุ|ของ|rfa|อนุมัติ|กระเบื้อง|วงกบ|ประตู|หน้าต่าง|สั่งผลิต|shop drawing|material|lead/.test(text)) {
+        return {
+          pdcm: 'P', m5: 'Material', impact: 'Time',
+          action: 'เร่งรัดเอกสาร RFA / Shop Drawing กับ CM (บจก. ๙ นาคราช) ภายใน 48 ชม. และยืนยันวันส่งมอบวัสดุกับซัพพลายเออร์ (Expedite Long-Lead)'
+        };
+      }
+      if (/ช่าง|คน|แรงงาน|ขาด|manpower|ผูกเหล็ก|ก่อ|ฉาบ|ot/.test(text)) {
+        return {
+          pdcm: 'D', m5: 'Man', impact: 'Time',
+          action: 'Crashing: เสริมชุดช่างเพิ่ม 1 ชุด แยกทำงานคนละโซนพร้อมเพิ่ม OT เย็น/วันเสาร์ พร้อมบันทึก Daily Productivity รายวัน'
+        };
+      }
+      if (/เครื่องจักร|รถขุด|ปั๊ม|โม่|นั่งร้าน|machine|เสีย/.test(text)) {
+        return {
+          pdcm: 'C', m5: 'Machine', impact: 'Time',
+          action: 'จัดหาเครื่องจักร/อุปกรณ์สำรอง (Backup Equipment) และจองคิวเครื่องจักรล่วงหน้า 3 วันก่อนเริ่มงานสำคัญ'
+        };
+      }
+      if (/งบ|เงิน|เบิก|งวด|cash|cost|money|ค่าใช้จ่าย/.test(text)) {
+        return {
+          pdcm: 'P', m5: 'Money', impact: 'Cost',
+          action: 'โฟกัสปิด Milestone เพื่อปลดล็อกกระแสเงินสด (Cash Flow 13 สัปดาห์) และผูกการจ่ายผู้รับเหมาช่วงกับผลงานจริงหน้างาน'
+        };
+      }
+      if (/qc|คุณภาพ|แก้ไข|ncr|ซ่อม|rework|แบบ/.test(text)) {
+        return {
+          pdcm: 'C', m5: 'Method', impact: 'Quality',
+          action: 'ทำ Fast-Tracking ควบคู่กับ QC Hold Point ตรวจภายในล่วงหน้า 2 วันก่อนเชิญ CM ตรวจจริง เพื่อป้องกันงานแก้ (Rework)'
+        };
+      }
+      if (variance < -10) {
+        return {
+          pdcm: 'D', m5: 'Man', impact: 'Time',
+          action: 'Crashing & Fast-Tracking: เพิ่มกำลังคน/OT เร่งด่วนบน Critical Path และรายงานความคืบหน้ารายวันใน Daily Report (FM-42-COR)'
+        };
+      }
+      return {
+        pdcm: 'M', m5: 'Method', impact: 'Time',
+        action: 'ปรับลำดับงานทำคู่ขนาน (Fast-Tracking) และติดตามจุดเช็กพอยต์รายสัปดาห์ในที่ประชุม Site Meeting'
+      };
+    }
+
+    function runAutoAnalysisFromMapping() {
+      const colTask = document.getElementById('map-task').value;
+      const colPlan = document.getElementById('map-plan').value;
+      const colActual = document.getElementById('map-actual').value;
+      const colWeight = document.getElementById('map-weight').value;
+      const colVar = document.getElementById('map-variance').value;
+      const colRemark = document.getElementById('map-remark').value;
+      const colOwner = document.getElementById('map-owner').value;
+
+      if (!colTask || !colPlan || !colActual) {
+        showToast('กรุณาจับคู่คอลัมน์ Task, Plan % และ Actual % ให้ครบก่อนวิเคราะห์', 'warning');
+        return;
+      }
+
+      const analyzed = [];
+      let totalWeight = 0, wPlanSum = 0, wActualSum = 0;
+
+      importedRawRows.forEach((row) => {
+        const task = String(row[colTask] ?? '').trim();
+        if (!task) return;
+        const plan = parseNum(row[colPlan]);
+        const actual = parseNum(row[colActual]);
+        if (plan === null || actual === null) return;
+
+        const weight = colWeight ? (parseNum(row[colWeight]) || 1) : 1;
+        const variance = (colVar && parseNum(row[colVar]) !== null) ? parseNum(row[colVar]) : +(actual - plan).toFixed(2);
+        const remark = colRemark ? String(row[colRemark] ?? '').trim() : '';
+        const owner = colOwner ? String(row[colOwner] ?? '').trim() : 'วิศวกรโครงการ';
+
+        totalWeight += weight;
+        wPlanSum += plan * weight;
+        wActualSum += actual * weight;
+
+        if (variance < 0) {
+          const absDelay = Math.abs(variance);
+          const severity = absDelay > 10 ? 'Critical' : absDelay >= 5 ? 'High' : 'Moderate';
+          const rec = generateRecommendation(task, remark, variance);
+          analyzed.push({
+            task, plan, actual, variance, weight, remark, owner,
+            severity, pdcm: rec.pdcm, m5: rec.m5, impact: rec.impact, action: rec.action
+          });
+        }
+      });
+
+      analyzed.sort((a, b) => a.variance - b.variance); // Most delayed first
+
+      const overallPlan = totalWeight > 0 ? +(wPlanSum / totalWeight).toFixed(1) : 0;
+      const overallActual = totalWeight > 0 ? +(wActualSum / totalWeight).toFixed(1) : 0;
+      const overallVar = +(overallActual - overallPlan).toFixed(1);
+      const criticalCount = analyzed.filter(x => x.severity === 'Critical').length;
+
+      latestAnalysis = {
+        totalTasks: importedRawRows.filter(r => String(r[colTask] ?? '').trim()).length,
+        delayedTasks: analyzed,
+        overallPlan, overallActual, overallVar, criticalCount
+      };
+
+      // Update UI Summary Cards
+      document.getElementById('an-total-tasks').textContent = latestAnalysis.totalTasks;
+      document.getElementById('an-delayed-tasks').textContent = analyzed.length;
+      document.getElementById('an-critical-count').textContent = `Critical ${criticalCount}`;
+      document.getElementById('an-overall-plan').textContent = `${overallPlan.toFixed(1)}%`;
+      document.getElementById('an-overall-actual').textContent = `${overallActual.toFixed(1)}%`;
+      const varEl = document.getElementById('an-overall-var');
+      varEl.textContent = `${overallVar > 0 ? '+' : ''}${overallVar.toFixed(1)}%`;
+      varEl.className = overallVar < 0 ? 'text-2xl font-bold text-rose-600 mt-1' : 'text-2xl font-bold text-emerald-600 mt-1';
+
+      // Update Tab Badge
+      const badge = document.getElementById('import-badge-count');
+      badge.textContent = analyzed.length;
+      badge.classList.toggle('hidden', analyzed.length === 0);
+
+      // Render Analysis Table
+      const tbody = document.getElementById('analysis-table-body');
+      tbody.innerHTML = analyzed.length ? analyzed.map(item => {
+        const sevBadge = item.severity === 'Critical'
+          ? 'bg-rose-100 text-rose-800 border-rose-300'
+          : item.severity === 'High'
+          ? 'bg-amber-100 text-amber-800 border-amber-300'
+          : 'bg-sky-100 text-sky-800 border-sky-300';
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${sevBadge}">${item.severity}</span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-navy-900">${esc(item.task)}</div>
+              ${item.remark ? `<div class="text-[11px] text-slate-500 mt-0.5">สาเหตุ: ${esc(item.remark)}</div>` : ''}
+            </td>
+            <td class="py-3 px-2 text-center font-medium text-slate-600">${item.plan.toFixed(1)}%</td>
+            <td class="py-3 px-2 text-center font-semibold text-blue-700">${item.actual.toFixed(1)}%</td>
+            <td class="py-3 px-2 text-center font-bold text-rose-600">${item.variance.toFixed(1)}%</td>
+            <td class="py-3 px-2 text-center"><span class="px-2 py-0.5 rounded bg-navy-900 text-white text-[11px] font-bold">${item.pdcm}</span></td>
+            <td class="py-3 px-2 text-center">${get5MBadge(item.m5)}</td>
+            <td class="py-3 px-2 text-center">${getImpactBadge(item.impact)}</td>
+            <td class="py-3 px-3 text-slate-700">${esc(item.action)}</td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="9" class="py-8 text-center text-emerald-700 font-semibold">ไม่พบรายการที่ล่าช้ากว่าแผน ทุกหมวดงานเป็นไปตาม Baseline</td></tr>`;
+
+      document.getElementById('analysis-results-panel').classList.remove('hidden');
+
+      // Auto-Apply Plan immediately if toggle is ON
+      const autoApplyEl = document.getElementById('auto-apply-toggle');
+      if (autoApplyEl && autoApplyEl.checked && analyzed.length > 0) {
+        applyAnalysisToRecoveryPlan(true);
+      } else {
+        document.getElementById('auto-apply-banner').classList.add('hidden');
+      }
+    }
+
+    function applyAnalysisToRecoveryPlan(isAuto = false) {
+      if (!latestAnalysis || !latestAnalysis.delayedTasks.length) {
+        if (!isAuto) showToast('ยังไม่มีรายการความล่าช้าจากการวิเคราะห์ให้เพิ่มเข้าแผน', 'warning');
+        return;
+      }
+      const mode = document.getElementById('apply-mode').value;
+      const weeksCycle = ['W1', 'W2', 'W3', 'W4'];
+      const newItems = latestAnalysis.delayedTasks.map((t, idx) => {
+        const w = t.severity === 'Critical' ? 'W1' : weeksCycle[idx % 4];
+        const targetGain = Math.max(1.0, +(Math.abs(t.variance) * 0.45).toFixed(1));
+        return {
+          id: 'wk-imp-' + Date.now() + '-' + idx,
+          week: w,
+          scope: t.task.slice(0, 45),
+          desc: `เร่งรัดงานที่ล่าช้า (${t.variance.toFixed(1)}%) — ${t.remark || 'ตามผลวิเคราะห์ไฟล์ Progress'}`,
+          target: targetGain,
+          actual: 0,
+          manpower: t.m5 === 'Man' ? 12 : 8,
+          recovery: `[${t.pdcm} / ${t.m5}] ${t.action}`,
+          support: t.m5 === 'Material' ? 'เร่งอนุมัติ RFA / Shop Drawing กับ CM' : 'ติดตามความคืบหน้าใน Site Meeting ประจำสัปดาห์',
+          owner: t.owner || 'วิศวกรโครงการ',
+          status: t.severity === 'Critical' ? 'Delayed' : 'Pending'
+        };
+      });
+
+      if (mode === 'replace') {
+        state.weekly = newItems;
+      } else {
+        state.weekly = [...state.weekly, ...newItems];
+      }
+
+      // Auto-add/update relevant PDCM x 5M control items (avoid duplicates by title)
+      let pdcmAdded = 0;
+      latestAnalysis.delayedTasks.forEach((t, idx) => {
+        const title = `[Auto] ควบคุมงานล่าช้า: ${t.task.slice(0, 42)}`;
+        const existing = state.pdcm.find(p => p.title === title);
+        if (existing) {
+          existing.status = t.severity === 'Critical' ? 'Risk' : 'In Progress';
+          existing.notes = `Variance ${t.variance.toFixed(1)}% | ${t.action}`;
+        } else {
+          state.pdcm.push({
+            id: 'pd-auto-' + Date.now() + '-' + idx,
+            phase: t.pdcm,
+            m5: t.m5,
+            impact: t.impact,
+            title,
+            owner: t.owner || 'Sr. PE / PM',
+            due: '2026-12-22',
+            status: t.severity === 'Critical' ? 'Risk' : 'In Progress',
+            notes: `Variance ${t.variance.toFixed(1)}% | ${t.action}`
+          });
+          pdcmAdded++;
+        }
+      });
+
+      // Sync overall Baseline & Actual %
+      state.baseline = latestAnalysis.overallPlan;
+      state.actual = latestAnalysis.overallActual;
+      document.getElementById('hdr-baseline').value = state.baseline;
+      document.getElementById('hdr-actual').value = state.actual;
+
+      saveState();
+      renderWeeklyTable();
+      renderPdcmMatrix();
+      updateAllMetrics();
+
+      // Update Auto-Apply Banner
+      const banner = document.getElementById('auto-apply-banner');
+      const summary = document.getElementById('auto-apply-summary');
+      summary.textContent = `อัปเดตแผน W1–W4 จำนวน ${newItems.length} รายการ, เพิ่มรายการควบคุม PDCM × 5M จำนวน ${pdcmAdded} รายการ และซิงค์ S-Curve (Baseline ${state.baseline.toFixed(1)}% / Actual ${state.actual.toFixed(1)}%) เรียบร้อยแล้ว`;
+      banner.classList.remove('hidden');
+
+      if (!isAuto) {
+        switchTab('weekly');
+        showToast(`นำแผนเร่งรัด ${newItems.length} รายการเข้าสู่ W1–W4 และอัปเดต S-Curve เรียบร้อยแล้ว`);
+      } else {
+        showToast(`Auto-Apply สำเร็จ: เพิ่มแผนเร่งรัด ${newItems.length} รายการ และ PDCM ${pdcmAdded} รายการ`);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
