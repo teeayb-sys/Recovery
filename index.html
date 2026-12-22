@@ -1079,14 +1079,56 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ayb_recovery_pe_pdcm_jamjan_2026_12_15';
+    const STORAGE_KEY = 'ayb_recovery_pe_pdcm_jamjan_live_2026_12_22_v5';
 
-    const WEEK_INFO = {
-      W1: { label: 'W1', range: '15–21 ธ.ค. 69' },
-      W2: { label: 'W2', range: '22–28 ธ.ค. 69' },
-      W3: { label: 'W3', range: '29 ธ.ค. – 4 ม.ค. 70' },
-      W4: { label: 'W4', range: '5–11 ม.ค. 70' },
-    };
+    const TH_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    function getSystemTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysToDate(dateObj, days) {
+      const copy = new Date(dateObj.getTime());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function formatThaiShortDayMonthYear(dateObj) {
+      const d = dateObj.getDate();
+      const m = TH_SHORT_MONTHS[dateObj.getMonth()];
+      const y = String(dateObj.getFullYear() + 543).slice(-2);
+      return `${d} ${m} ${y}`;
+    }
+
+    function formatThaiWeekRange(startDate, endDate) {
+      const sD = startDate.getDate();
+      const sM = TH_SHORT_MONTHS[startDate.getMonth()];
+      const sY = String(startDate.getFullYear() + 543).slice(-2);
+      const eD = endDate.getDate();
+      const eM = TH_SHORT_MONTHS[endDate.getMonth()];
+      const eY = String(endDate.getFullYear() + 543).slice(-2);
+      if (sM === eM && sY === eY) return `${sD}–${eD} ${eM} ${eY}`;
+      if (sY === eY) return `${sD} ${sM} – ${eD} ${eM} ${eY}`;
+      return `${sD} ${sM} ${sY} – ${eD} ${eM} ${eY}`;
+    }
+
+    function buildWeekInfoFromStart(startIso) {
+      const base = startIso ? new Date(startIso + 'T00:00:00') : new Date();
+      const safeBase = isNaN(base.getTime()) ? new Date() : base;
+      const info = {};
+      ['W1', 'W2', 'W3', 'W4'].forEach((wk, idx) => {
+        const s = addDaysToDate(safeBase, idx * 7);
+        const e = addDaysToDate(safeBase, idx * 7 + 6);
+        info[wk] = { label: wk, range: formatThaiWeekRange(s, e), start: s, end: e };
+      });
+      return info;
+    }
+
+    let WEEK_INFO = buildWeekInfoFromStart(getSystemTodayISO());
 
     const PHASE_INFO = {
       P: { title: 'P — Planning (วางแผนและจัดเตรียม)', color: 'bg-indigo-900', light: 'bg-indigo-50 border-indigo-200' },
@@ -1096,8 +1138,10 @@
     };
 
     const DEFAULT_STATE = {
-      baseline: 38.01,
-      actual: 35.3,
+      baseline: 38.76,
+      actual: 35.30,
+      totalDays: 558,
+      statusDate: getSystemTodayISO(),
       costCtrl: 96.0,
       qcRate: 94.5,
       manual5MMode: false,
@@ -1293,7 +1337,7 @@
           impact: 'Quality',
           title: 'QC Hold Point ตรวจเหล็กเสริม/ดิ่งเสา/สลีฟสระว่ายน้ำก่อนเท',
           owner: 'QC Engineer',
-          due: '2026-12-22',
+          due: getSystemTodayISO(),
           status: 'In Progress',
           notes: 'เชิญ บจก. ๙ นาคราช ตรวจรับก่อนเทคอนกรีตทุกครั้งเพื่อป้องกันงาน Rework'
         },
@@ -1358,7 +1402,7 @@
           cat: 'โครงสร้าง',
           submit: '2026-12-15',
           lead: 7,
-          due: '2026-12-22',
+          due: getSystemTodayISO(),
           status: 'สั่งซื้อแล้ว'
         },
         {
@@ -1635,7 +1679,45 @@
         : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
     }
 
+    function syncDynamicCycleDates() {
+      const anchorIso = state.statusDate || getSystemTodayISO();
+      WEEK_INFO = buildWeekInfoFromStart(anchorIso);
+      const cycleText = formatThaiWeekRange(WEEK_INFO.W1.start, WEEK_INFO.W4.end);
+      const hdrRangeEl = document.querySelector('header p.text-xs.text-slate-300');
+      if (hdrRangeEl) {
+        hdrRangeEl.innerHTML = `โครงการบ้านแจ่มจันทร์ เรสซิเดนซ์ &bull; รอบแผน ${esc(cycleText)} <span class="text-amber-300 font-medium">(เริ่ม ${esc(formatThaiShortDayMonthYear(WEEK_INFO.W1.start))})</span>`;
+      }
+      const printSubEl = document.querySelector('.print-only p.text-xs.text-slate-600');
+      if (printSubEl) {
+        printSubEl.innerHTML = `โครงการบ้านแจ่มจันทร์ เรสซิเดนซ์ &bull; กรอบบริหาร PDCM × 5M × Iron Triangle &bull; รอบแผน ${esc(cycleText)}`;
+      }
+      const filterWeekEl = document.getElementById('filter-week');
+      if (filterWeekEl) {
+        const curVal = filterWeekEl.value || 'ALL';
+        filterWeekEl.innerHTML = `
+          <option value="ALL">ทุกสัปดาห์ (W1–W4)</option>
+          <option value="W1">W1: ${esc(WEEK_INFO.W1.range)}</option>
+          <option value="W2">W2: ${esc(WEEK_INFO.W2.range)}</option>
+          <option value="W3">W3: ${esc(WEEK_INFO.W3.range)}</option>
+          <option value="W4">W4: ${esc(WEEK_INFO.W4.range)}</option>
+        `;
+        filterWeekEl.value = curVal;
+      }
+      const wModalSelect = document.getElementById('w-week');
+      if (wModalSelect) {
+        const curW = wModalSelect.value || 'W1';
+        wModalSelect.innerHTML = `
+          <option value="W1">W1 (${esc(WEEK_INFO.W1.range)})</option>
+          <option value="W2">W2 (${esc(WEEK_INFO.W2.range)})</option>
+          <option value="W3">W3 (${esc(WEEK_INFO.W3.range)})</option>
+          <option value="W4">W4 (${esc(WEEK_INFO.W4.range)})</option>
+        `;
+        wModalSelect.value = curW;
+      }
+    }
+
     function updateAllMetrics() {
+      syncDynamicCycleDates();
       const variance = state.actual - state.baseline;
       const spi = state.baseline > 0 ? (state.actual / state.baseline) : 1;
       const sign = variance > 0 ? '+' : '';
@@ -1658,7 +1740,12 @@
         : spi < 1.0
         ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800'
         : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-      document.getElementById('kpi-time-sub').textContent = `Baseline ${state.baseline.toFixed(2)}% | Actual ${state.actual.toFixed(2)}% | เป้าจบ W4: ${endTarget.toFixed(1)}%`;
+      const totalDays = Number(state.totalDays) || 558;
+      const delayDays = ((variance / 100) * totalDays);
+      const delayDaysTxt = delayDays === 0 ? '0.0 วัน' : `${delayDays > 0 ? '+' : ''}${delayDays.toFixed(1)} วัน`;
+      const varEl = document.getElementById('kpi-time-var');
+      varEl.innerHTML = `${sign}${variance.toFixed(2)}% <span class="text-sm font-semibold opacity-85">(${delayDaysTxt})</span>`;
+      document.getElementById('kpi-time-sub').textContent = `Baseline ${state.baseline.toFixed(2)}% | Actual ${state.actual.toFixed(2)}% | เป้าจบ W4: ${endTarget.toFixed(1)}% | ฐานเวลา ${totalDays} วัน`;
 
       // 5M Readiness KPI
       const { scores, overall, isManual } = compute5MScores();
@@ -1724,6 +1811,7 @@
 
       const ctxS = document.getElementById('sCurveChart').getContext('2d');
       if (sCurveChart) {
+        sCurveChart.data.labels = [formatThaiShortDayMonthYear(WEEK_INFO.W1.start), 'จบ W1', 'จบ W2', 'จบ W3', 'จบ W4'];
         sCurveChart.data.datasets[0].data = baselineSeries;
         sCurveChart.data.datasets[1].data = recoverySeries;
         sCurveChart.data.datasets[2].data = actualSeries;
@@ -1732,7 +1820,7 @@
         sCurveChart = new Chart(ctxS, {
           type: 'line',
           data: {
-            labels: ['15 ธ.ค.', 'จบ W1', 'จบ W2', 'จบ W3', 'จบ W4'],
+            labels: [formatThaiShortDayMonthYear(WEEK_INFO.W1.start), 'จบ W1', 'จบ W2', 'จบ W3', 'จบ W4'],
             datasets: [
               { label: 'Baseline %', data: baselineSeries, borderColor: '#64748b', borderDash: [6, 4], borderWidth: 2, tension: 0.25, pointRadius: 4 },
               { label: 'Recovery Plan %', data: recoverySeries, borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.12)', fill: true, borderWidth: 3, tension: 0.25, pointRadius: 5 },
@@ -2252,17 +2340,83 @@
       e.target.value = '';
     }
 
+    function computeGanttDateWindowPct(startIso, finishIso, statusIso) {
+      if (!startIso || !finishIso || !statusIso) return 0;
+      const MS_PER_DAY = 86400000;
+      const statusMs = new Date(statusIso + 'T00:00:00').getTime();
+      const startMs  = new Date(startIso + 'T00:00:00').getTime();
+      const finishMs = new Date(finishIso + 'T00:00:00').getTime();
+      if (isNaN(statusMs) || isNaN(startMs) || isNaN(finishMs)) return 0;
+      if (statusMs < startMs) return 0.0;
+      if (statusMs >= finishMs) return 100.0;
+      const totalDaysInclusive = Math.max(1, Math.round((finishMs - startMs) / MS_PER_DAY) + 1);
+      const elapsedDaysInclusive = Math.max(1, Math.round((statusMs - startMs) / MS_PER_DAY) + 1);
+      const pct = Math.round((elapsedDaysInclusive / totalDaysInclusive) * 1000) / 10;
+      return Math.min(100, Math.max(0, pct));
+    }
+
     function parseHtmlTables(htmlString) {
+      const extracted = [];
+
+      // 1) Support Jamjan / AYB Gantt Standalone HTML (embedded DEFAULT_TASKS JSON)
+      const ganttMatch = htmlString.match(/const\s+DEFAULT_TASKS\s*=\s*(\[[\s\S]*?\]);/);
+      if (ganttMatch && ganttMatch[1]) {
+        try {
+          const parsedTasks = JSON.parse(ganttMatch[1]);
+          if (Array.isArray(parsedTasks) && parsedTasks.length > 0) {
+            let statusDate = (state && state.statusDate) ? state.statusDate : '2026-12-22';
+            const sdMatch = htmlString.match(/currentStatusDate\s*=\s*['"](\d{4}-\d{2}-\d{2})['"]/);
+            if (sdMatch && sdMatch[1]) statusDate = sdMatch[1];
+
+            const leafTasks = parsedTasks.filter(t => {
+              const listStr = String(t.list || '').trim();
+              const isProject = t.row === 5 || listStr === '';
+              const isGroup = !isProject && listStr.endsWith('.0');
+              return !isProject && !isGroup;
+            });
+
+            const targetTasks = leafTasks.length > 0 ? leafTasks : parsedTasks;
+            const rows = targetTasks.map(t => {
+              const newDays = Math.max(1, Number(t.new_days || 1));
+              const dynPlanPct = (t.new_start && t.new_finish)
+                ? computeGanttDateWindowPct(t.new_start, t.new_finish, statusDate)
+                : Number(t.plan_pct ?? 0);
+              const donePct = Number(t.done_pct ?? 0);
+              return {
+                'ลำดับ': t.list || '',
+                'รายการงาน': t.desc || '',
+                'เริ่มเดิม': t.orig_start || '',
+                'จบเดิม': t.orig_finish || '',
+                'วันเดิม': t.orig_days ?? '',
+                'น้ำหนักงาน (วันใหม่)': newDays,
+                '%แผนใหม่': dynPlanPct,
+                '%Done': donePct,
+                'เริ่มใหม่': t.new_start || '',
+                'จบใหม่': t.new_finish || '',
+                'หมายเหตุ': t.note || '',
+                'ผู้รับเหมา': t.contractor || ''
+              };
+            });
+            extracted.push({
+              label: `ข้อมูล Gantt Standalone (${rows.length} งานย่อย WBS — คำนวณถ่วงน้ำหนักวันใหม่ ณ ${statusDate})`,
+              rows
+            });
+            return extracted;
+          }
+        } catch (err) {
+          console.warn('Cannot parse embedded DEFAULT_TASKS JSON:', err);
+        }
+      }
+
+      // 2) Standard HTML <table> parsing
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlString, 'text/html');
       const tableEls = Array.from(doc.querySelectorAll('table'));
-      const extracted = [];
 
-      tableEls.forEach((tbl, tIdx) => {
+      tableEls.forEach((tbl) => {
         const trs = Array.from(tbl.querySelectorAll('tr'));
         if (trs.length < 2) return;
 
-        // First row with cells becomes header
         const headerCells = Array.from(trs[0].querySelectorAll('th, td'));
         if (!headerCells.length) return;
         const headers = headerCells.map((cell, cIdx) => {
@@ -2421,7 +2575,7 @@
       document.getElementById('map-task').value = detectColumn(importedHeaders, ['หมวด', 'รายการ', 'task', 'activity', 'scope', 'item', 'name', 'งาน']);
       document.getElementById('map-plan').value = detectColumn(importedHeaders, ['แผน', 'plan', 'baseline', 'target', 'schedule']);
       document.getElementById('map-actual').value = detectColumn(importedHeaders, ['ทำจริง', 'ผลงาน', 'actual', 'progress', 'done']);
-      document.getElementById('map-weight').value = detectColumn(importedHeaders, ['น้ำหนัก', 'weight', 'wt', 'มูลค่า']);
+      document.getElementById('map-weight').value = detectColumn(importedHeaders, ['น้ำหนัก', 'วันใหม่', 'new_days', 'weight', 'wt', 'มูลค่า']);
       document.getElementById('map-variance').value = detectColumn(importedHeaders, ['ช้า', 'ส่วนต่าง', 'variance', 'delay', 'diff']);
       document.getElementById('map-remark').value = detectColumn(importedHeaders, ['หมายเหตุ', 'สาเหตุ', 'ปัญหา', 'remark', 'reason', 'note', 'issue']);
       document.getElementById('map-owner').value = detectColumn(importedHeaders, ['ผู้รับผิดชอบ', 'owner', 'responsible', 'team', 'ผู้ดูแล']);
@@ -2623,9 +2777,13 @@
       }
       const mode = document.getElementById('apply-mode').value;
       const weeksCycle = ['W1', 'W2', 'W3', 'W4'];
+      const totalAbsDelay = latestAnalysis.delayedTasks.reduce((sum, item) => sum + Math.abs(parseFloat(item.variance) || 0), 0);
+      const recoveryBudget = Math.max(4.0, Math.min(14.0, +(totalAbsDelay * 0.045).toFixed(1)));
       const newItems = latestAnalysis.delayedTasks.map((t, idx) => {
-        const w = t.severity === 'Critical' ? 'W1' : weeksCycle[idx % 4];
-        const targetGain = Math.max(1.0, +(Math.abs(t.variance) * 0.45).toFixed(1));
+        const w = weeksCycle[idx % 4];
+        const absVar = Math.abs(parseFloat(t.variance) || 0);
+        const share = totalAbsDelay > 0 ? (absVar / totalAbsDelay) : (1 / latestAnalysis.delayedTasks.length);
+        const targetGain = Math.max(0.4, +(recoveryBudget * share).toFixed(1));
         return {
           id: 'wk-imp-' + Date.now() + '-' + idx,
           week: w,
@@ -2663,7 +2821,7 @@
             impact: t.impact,
             title,
             owner: t.owner || 'Sr. PE / PM',
-            due: '2026-12-22',
+            due: getSystemTodayISO(),
             status: t.severity === 'Critical' ? 'Risk' : 'In Progress',
             notes: `Variance ${t.variance.toFixed(1)}% | ${t.action}`
           });
